@@ -34,6 +34,25 @@ function getLocalMockProfile() {
   };
 }
 
+// 本機測試密碼放在 local-secret.json（已列入 .gitignore，只存在自己的電腦，不會上傳到 GitHub）。
+// 要和測試環境 GAS 的指令碼屬性 LOCAL_MOCK_SECRET 一樣，後台才會接受本機測試模式。
+async function loadLocalMockToken() {
+  let secret = "";
+  try {
+    const response = await fetch("local-secret.json", { cache: "no-store" });
+    if (response.ok) {
+      secret = String((await response.json()).localMockSecret || "").trim();
+    }
+  } catch (error) {
+    // 讀不到檔案（例如直接用 file:// 開啟）時，下面統一提示
+  }
+
+  if (!secret) {
+    throw new Error("找不到本機測試密碼。\n請照 local-secret.example.json 建立 local-secret.json，並用本機伺服器開啟（不要直接開檔案）。");
+  }
+  return "LOCAL_MOCK:" + secret;
+}
+
 const isDevEnv = isLocalDev || (getEnvParam() || "").toLowerCase() === "dev";
 const gasUrl = isDevEnv ? gasUrl_dev : gasUrl_prod;
 
