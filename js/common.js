@@ -28,42 +28,54 @@ function gasFetch(url) {
   return fetch(url + separator + "idToken=" + encodeURIComponent(idToken));
 }
 
-// 送出資料到後台（POST），自動附上登入憑證；登入逾時時回傳 false 且不送出
-function submitToAppsScript(data) {
-  if (!requireFreshLogin()) return false;
+let isSubmitting = false;
+
+// 送出中：蓋一層半透明遮罩，避免等待後台回應時重複點擊
+function setSubmitting(active) {
+  isSubmitting = active;
+  let overlay = document.getElementById("submitting-overlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "submitting-overlay";
+    overlay.textContent = "⏳ 送出中，請稍候...";
+    overlay.style.cssText = "position:fixed; inset:0; z-index:9998; display:none; align-items:center; justify-content:center; background:rgba(255,255,255,0.6); font-size:16px; font-weight:bold; color:#333;";
+    document.body.appendChild(overlay);
+  }
+  overlay.style.display = active ? "flex" : "none";
+}
+
+// 送出資料到後台（POST），自動附上登入憑證，並等後台回應。
+// 成功時回傳後台的結果；被拒絕、連線失敗或登入逾時時，顯示原因並回傳 null。
+async function submitToAppsScript(data, failTitle = "送出失敗") {
+  if (isSubmitting) return null;
+  if (!requireFreshLogin()) return null;
   data.idToken = idToken;
 
-  const iframeName = "hidden-submit-frame";
-
-  let iframe = document.getElementById(iframeName);
-  if (!iframe) {
-    iframe = document.createElement("iframe");
-    iframe.name = iframeName;
-    iframe.id = iframeName;
-    iframe.style.display = "none";
-    document.body.appendChild(iframe);
+  setSubmitting(true);
+  let result;
+  try {
+    // 不自訂 Content-Type（預設 text/plain），瀏覽器就不會先送預檢請求，GAS 才收得到；
+    // 後台從 e.postData.contents 讀取 JSON。
+    const response = await fetch(gasUrl, { method: "POST", body: JSON.stringify(data) });
+    try {
+      result = await response.json();
+    } catch (parseError) {
+      showCustomAlert(failTitle, "伺服器回應異常，資料可能沒有存到。\n請先確認紀錄，沒有的話再送一次。", false, true);
+      return null;
+    }
+  } catch (networkError) {
+    showCustomAlert(failTitle, "無法連線到伺服器，請檢查網路。\n資料可能沒有存到，請先確認紀錄，沒有的話再送一次。", false, true);
+    return null;
+  } finally {
+    setSubmitting(false);
   }
 
-  const form = document.createElement("form");
-  form.method = "POST";
-  form.action = gasUrl;
-  form.target = iframeName;
-  form.style.display = "none";
-
-  const input = document.createElement("input");
-  input.name = "payload";
-  input.value = JSON.stringify(data);
-
-  form.appendChild(input);
-  document.body.appendChild(form);
-
-  form.submit();
-
-  setTimeout(function() {
-    document.body.removeChild(form);
-  }, 1000);
-
-  return true;
+  if (!result || result.success === false) {
+    const reason = (result && (result.status || result.error)) || "後台沒有說明原因";
+    showCustomAlert(failTitle, reason, false, true);
+    return null;
+  }
+  return result;
 }
 
 function resetUI() {

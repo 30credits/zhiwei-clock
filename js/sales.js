@@ -51,7 +51,7 @@ async function fetchTodaySalesSummary() {
   }
 }
 
-function submitSales() {
+async function submitSales() {
   const soupCount = document.getElementById("sales-soup").value;
   const riceCount = document.getElementById("sales-rice").value;
   const remainSoup = document.getElementById("sales-remain-soup").value;
@@ -71,33 +71,34 @@ function submitSales() {
     submitBtn.style.opacity = "0.6";
   }
 
-  if (!submitToAppsScript({
-    action: "sales",
-    name: userName,
-    userId: userId,
-    soupCount: soupCount || 0,
-    riceCount: riceCount || 0,
-    expense: expense || 0,
-    note: note,
-    remainSoup: remainSoup || 0,
-    remainRice: remainRice || 0
-  })) return;
+  try {
+    const result = await submitToAppsScript({
+      action: "sales",
+      name: userName,
+      userId: userId,
+      soupCount: soupCount || 0,
+      riceCount: riceCount || 0,
+      expense: expense || 0,
+      note: note,
+      remainSoup: remainSoup || 0,
+      remainRice: remainRice || 0
+    }, "登記失敗");
+    if (!result) return;
 
-  let summaryList = [];
-  if (soupCount) summaryList.push("登記羹：" + soupCount);
-  if (riceCount) summaryList.push("登記飯：" + riceCount);
-  if (remainSoup) summaryList.push("剩餘羹：" + remainSoup);
-  if (remainRice) summaryList.push("剩餘飯：" + remainRice);
-  if (expense) summaryList.push("支出：$" + expense + " 元 " + (note ? '(' + note + ')' : ''));
+    let summaryList = [];
+    if (soupCount) summaryList.push("登記羹：" + soupCount);
+    if (riceCount) summaryList.push("登記飯：" + riceCount);
+    if (remainSoup) summaryList.push("剩餘羹：" + remainSoup);
+    if (remainRice) summaryList.push("剩餘飯：" + remainRice);
+    if (expense) summaryList.push("支出：$" + expense + " 元 " + (note ? '(' + note + ')' : ''));
 
-  const msg = "每日銷售紀錄已送出！\n" + summaryList.join("\n");
-  showCustomAlert("登記成功", msg, true, false);
-
-  setTimeout(() => {
+    const msg = "每日銷售紀錄已送出！\n" + summaryList.join("\n");
+    showCustomAlert("登記成功", msg, true, false);
+  } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.innerText = "確認送出";
       submitBtn.style.opacity = "1";
     }
-  }, 1000);
+  }
 }
