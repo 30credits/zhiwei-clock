@@ -11,24 +11,38 @@ function handleClock(type) {
   setLoading("正在取得 GPS 定位...");
 
   navigator.geolocation.getCurrentPosition(
-    function(position) {
+    async function(position) {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
       setLoading("正在送出打卡資料...");
 
-      if (!submitToAppsScript({
+      const result = await submitToAppsScript({
         name: userName,
         userId: userId,
         type: type,
         lat: lat,
         lng: lng
-      })) return;
+      }, "打卡失敗");
 
-      showCustomAlert("打卡成功", type + "打卡資料已送出！", true);
+      if (!result) {
+        // 被拒絕（例如重複打卡、未授權員工）或連線失敗：恢復畫面讓員工可以再試
+        if (btnOn) btnOn.disabled = false;
+        if (btnOff) btnOff.disabled = false;
+        resetUI();
+        return;
+      }
+
+      const statusNote = (result.status && result.status !== "正常") ? "\n狀態：" + result.status : "";
+      // 提示視窗在 main-content 裡面，要先恢復畫面才看得到
+      if (btnOn) btnOn.disabled = false;
+      if (btnOff) btnOff.disabled = false;
+      resetUI();
+      showCustomAlert("打卡成功", type + "打卡成功！" + statusNote, true);
 
       if (!isLocalDev && liff.isInClient()) {
-        setTimeout(() => { liff.closeWindow(); }, 1200);
+        // 有狀態提醒（例如距離過遠）時多留一點時間讓員工看到
+        setTimeout(() => { liff.closeWindow(); }, statusNote ? 3000 : 1200);
       }
     },
     function(error) {
@@ -58,7 +72,7 @@ function showMissedClockForm() {
   document.getElementById("mc-reason").value = "";
 }
 
-function submitMissedClock() {
+async function submitMissedClock() {
   const clockDate = document.getElementById("mc-date").value;
   const type = document.getElementById("mc-type").value;
   const clockTime = document.getElementById("mc-time").value;
@@ -69,7 +83,7 @@ function submitMissedClock() {
     return;
   }
 
-  if (!submitToAppsScript({
+  const result = await submitToAppsScript({
     action: "missedClock",
     name: userName,
     userId: userId,
@@ -77,7 +91,8 @@ function submitMissedClock() {
     type: type,
     clockTime: clockTime,
     reason: reason
-  })) return;
+  }, "補卡申請失敗");
+  if (!result) return;
 
   showCustomAlert("申請已送出", "補卡申請已送出，待主管審核！", true, false);
 }

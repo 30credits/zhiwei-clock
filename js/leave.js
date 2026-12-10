@@ -20,7 +20,7 @@ function showLeaveForm() {
   toggleLeaveTimeInputs();
 }
 
-function submitLeave() {
+async function submitLeave() {
   const leaveMode = document.getElementById("leave-mode").value;
   const leaveType = document.getElementById("leave-type").value;
   const startDate = document.getElementById("leave-start").value;
@@ -35,7 +35,7 @@ function submitLeave() {
   if (leaveMode === "時段" && !endTime) { showCustomAlert("提示", "請選擇結束時間", false, true); return; }
   if (!reason) { showCustomAlert("提示", "請輸入請假原因", false, true); return; }
 
-  if (!submitToAppsScript({
+  const result = await submitToAppsScript({
     action: "leave",
     name: userName,
     userId: userId,
@@ -46,7 +46,8 @@ function submitLeave() {
     endDate: endDate,
     endTime: endTime || "23:59",
     reason: reason
-  })) return;
+  }, "請假申請失敗");
+  if (!result) return;
 
   showCustomAlert("申請已送出", "請假申請已送出，狀態：待審核", true, false);
 
@@ -63,7 +64,7 @@ function showOvertimeForm() {
   document.getElementById("page-subtitle").innerText = "請填寫加班申請";
 }
 
-function submitOvertime() {
+async function submitOvertime() {
   const overtimeDate = document.getElementById("overtime-date").value;
   const startTime = document.getElementById("overtime-start-time").value;
   const endTime = document.getElementById("overtime-end-time").value;
@@ -74,7 +75,7 @@ function submitOvertime() {
   if (!endTime) { showCustomAlert("提示", "請選擇結束時間", false, true); return; }
   if (!reason) { showCustomAlert("提示", "請輸入加班原因", false, true); return; }
 
-  if (!submitToAppsScript({
+  const result = await submitToAppsScript({
     action: "overtime",
     name: userName,
     userId: userId,
@@ -82,7 +83,8 @@ function submitOvertime() {
     startTime: startTime,
     endTime: endTime,
     reason: reason
-  })) return;
+  }, "加班申請失敗");
+  if (!result) return;
 
   showCustomAlert("申請已送出", "加班申請已送出，狀態：待審核", true, false);
 
@@ -207,22 +209,22 @@ async function showLeaveReview() {
   }
 }
 
-function reviewItem(sheetName, rowNumber, decision) {
+async function reviewItem(sheetName, rowNumber, decision) {
   if (!confirm("確定要" + decision + "這筆申請嗎？")) {
     return;
   }
 
-  if (!submitToAppsScript({
+  const result = await submitToAppsScript({
     action: "reviewLeave",
     reviewerUserId: userId,
     sheetName: sheetName,
     rowNumber: rowNumber,
     decision: decision
-  })) return;
+  }, "審核失敗");
+  if (!result) return;
 
   showCustomAlert("審核完成", "已送出：" + decision, true, false);
 
-  setTimeout(function() {
-    showLeaveReview();
-  }, 1000);
+  // 後台已經處理完才會回應，可以直接重新整理待審清單
+  showLeaveReview();
 }

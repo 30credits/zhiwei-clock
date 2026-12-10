@@ -10,18 +10,18 @@ function showCleanForm() {
   document.getElementById("clean-history-box").style.display = "none";
 }
 
-function submitClean() {
+async function submitClean() {
   const device = document.getElementById("clean-device").value;
   const note = document.getElementById("clean-note").value.trim();
-  
 
-  if (!submitToAppsScript({
+  const result = await submitToAppsScript({
     action: "clean",
     name: userName,
     userId: userId,
     device: device,
     note: note
-  })) return;
+  }, "登記失敗");
+  if (!result) return;
 
   const msg = `清潔紀錄已送出！\n設備：${device}`;
   showCustomAlert("登記成功", msg, true, false);
