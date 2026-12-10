@@ -2,16 +2,23 @@
 
 async function initLiff() {
   try {
-    setLoading("正在初始化 LINE...");
-    await liff.init({ liffId: liffId });
+    let profile;
 
-    if (!liff.isLoggedIn()) {
-      liff.login();
-      return;
+    if (isLocalDev) {
+      // 本機測試模式：不經過 LINE，直接用假的員工資料
+      profile = getLocalMockProfile();
+    } else {
+      setLoading("正在初始化 LINE...");
+      await liff.init({ liffId: liffId });
+
+      if (!liff.isLoggedIn()) {
+        liff.login();
+        return;
+      }
+
+      setLoading("正在讀取員工資料...");
+      profile = await liff.getProfile();
     }
-
-    setLoading("正在讀取員工資料...");
-    const profile = await liff.getProfile();
 
     userName = profile.displayName;
     userId = profile.userId;
@@ -29,7 +36,7 @@ async function initLiff() {
 }
 
 window.onload = function() {
-  if (typeof liff === "undefined") {
+  if (!isLocalDev && typeof liff === "undefined") {
     setLoading("LIFF SDK 載入失敗，請確認網路連線或重新整理頁面");
     return;
   }

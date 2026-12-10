@@ -20,12 +20,26 @@ function getEnvParam() {
   return null;
 }
 
-const isDevEnv = (getEnvParam() || "").toLowerCase() === "dev";
+// 本機測試模式：在 localhost / 127.0.0.1 或直接開檔案時啟用。
+// 會跳過 LINE 登入、改用假的員工資料，並且一律連到測試環境，不會寫到正式資料。
+// 可用網址參數換成別的測試身分，例如：?mockUserId=Uxxxx&mockName=小明
+const isLocalDev = ["localhost", "127.0.0.1"].includes(location.hostname) || location.protocol === "file:";
+
+function getLocalMockProfile() {
+  const params = new URLSearchParams(location.search);
+  return {
+    displayName: params.get("mockName") || "本機測試員",
+    userId: params.get("mockUserId") || "U_LOCAL_TEST",
+    pictureUrl: ""
+  };
+}
+
+const isDevEnv = isLocalDev || (getEnvParam() || "").toLowerCase() === "dev";
 const gasUrl = isDevEnv ? gasUrl_dev : gasUrl_prod;
 
 if (isDevEnv) {
   const devBadge = document.createElement("div");
-  devBadge.textContent = "測試環境";
+  devBadge.textContent = isLocalDev ? "本機測試模式（測試環境）" : "測試環境";
   devBadge.style.cssText = "position:fixed; top:0; left:0; right:0; z-index:9999; background:#dc3545; color:#fff; text-align:center; font-size:12px; font-weight:bold; padding:3px 0; pointer-events:none;";
   document.body.appendChild(devBadge);
   document.body.style.paddingTop = "30px";
