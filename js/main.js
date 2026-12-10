@@ -7,7 +7,7 @@ async function initLiff() {
     if (isLocalDev) {
       // 本機測試模式：不經過 LINE，直接用假的員工資料
       profile = getLocalMockProfile();
-      idToken = "LOCAL_MOCK"; // 只有測試環境後台開啟 ALLOW_LOCAL_MOCK 時才接受
+      idToken = await loadLocalMockToken(); // 密碼要和測試環境後台的 LOCAL_MOCK_SECRET 一樣
     } else {
       setLoading("正在初始化 LINE...");
       await liff.init({ liffId: liffId });
