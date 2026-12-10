@@ -41,7 +41,7 @@ async function loadSalaryStaffList() {
       + "?action=salaryStaffList"
       + "&userId=" + encodeURIComponent(userId);
 
-    const response = await fetch(url);
+    const response = await gasFetch(url);
     const result = await response.json();
 
     if (!result.success || !Array.isArray(result.staff)) return;
@@ -98,7 +98,7 @@ async function fetchSalaryData() {
       url += "&targetUserId=" + encodeURIComponent(targetUserId);
     }
 
-    const response = await fetch(url);
+    const response = await gasFetch(url);
     const result = await response.json();
     if (seq !== salaryRequestSeq) return;
 

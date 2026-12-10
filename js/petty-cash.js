@@ -44,14 +44,14 @@ function submitPettyCash() {
     submitBtn.style.opacity = "0.6";
   }
 
-  submitToAppsScript({
+  if (!submitToAppsScript({
     action: "pettyCash",
     name: userName,
     userId: userId,
     category: category,
     amount: amount,
     note: note
-  });
+  })) return;
 
   const isDeposit = (category === "店主入金");
   const actionText = isDeposit ? "入金" : "支出";
@@ -59,7 +59,7 @@ function submitPettyCash() {
   setTimeout(async () => {
     try {
       const url = gasUrl + "?action=getPettyCashBalance";
-      const res = await fetch(url);
+      const res = await gasFetch(url);
       const data = await res.json();
       let balanceMsg = (data && data.success) ? `\n💰 目前買菜金餘額：$${Number(data.balance).toLocaleString()} 元` : "";
       

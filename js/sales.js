@@ -24,7 +24,7 @@ async function fetchTodaySalesSummary() {
 
   try {
     const url = gasUrl + "?action=getTodaySales";
-    const res = await fetch(url);
+    const res = await gasFetch(url);
     const result = await res.json();
 
     if (result.success) {
@@ -71,7 +71,7 @@ function submitSales() {
     submitBtn.style.opacity = "0.6";
   }
 
-  submitToAppsScript({
+  if (!submitToAppsScript({
     action: "sales",
     name: userName,
     userId: userId,
@@ -81,7 +81,7 @@ function submitSales() {
     note: note,
     remainSoup: remainSoup || 0,
     remainRice: remainRice || 0
-  });
+  })) return;
 
   let summaryList = [];
   if (soupCount) summaryList.push("登記羹：" + soupCount);
