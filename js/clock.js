@@ -27,7 +27,7 @@ function handleClock(type) {
 
       showCustomAlert("打卡成功", type + "打卡資料已送出！", true);
 
-      if (liff.isInClient()) {
+      if (!isLocalDev && liff.isInClient()) {
         setTimeout(() => { liff.closeWindow(); }, 1200);
       }
     },
