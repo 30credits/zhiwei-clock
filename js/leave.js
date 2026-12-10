@@ -35,7 +35,7 @@ function submitLeave() {
   if (leaveMode === "時段" && !endTime) { showCustomAlert("提示", "請選擇結束時間", false, true); return; }
   if (!reason) { showCustomAlert("提示", "請輸入請假原因", false, true); return; }
 
-  submitToAppsScript({
+  if (!submitToAppsScript({
     action: "leave",
     name: userName,
     userId: userId,
@@ -46,7 +46,7 @@ function submitLeave() {
     endDate: endDate,
     endTime: endTime || "23:59",
     reason: reason
-  });
+  })) return;
 
   showCustomAlert("申請已送出", "請假申請已送出，狀態：待審核", true, false);
 
@@ -74,7 +74,7 @@ function submitOvertime() {
   if (!endTime) { showCustomAlert("提示", "請選擇結束時間", false, true); return; }
   if (!reason) { showCustomAlert("提示", "請輸入加班原因", false, true); return; }
 
-  submitToAppsScript({
+  if (!submitToAppsScript({
     action: "overtime",
     name: userName,
     userId: userId,
@@ -82,7 +82,7 @@ function submitOvertime() {
     startTime: startTime,
     endTime: endTime,
     reason: reason
-  });
+  })) return;
 
   showCustomAlert("申請已送出", "加班申請已送出，狀態：待審核", true, false);
 
@@ -103,7 +103,7 @@ async function checkAnnualLeave() {
       + "?action=annualLeave"
       + "&userId=" + encodeURIComponent(userId);
 
-    const response = await fetch(url);
+    const response = await gasFetch(url);
     const textData = await response.text();
 
     if (textData.startsWith("<")) {
@@ -134,7 +134,7 @@ async function checkReviewerPermission() {
       + "?action=pendingLeaves"
       + "&userId=" + encodeURIComponent(userId);
 
-    const response = await fetch(url);
+    const response = await gasFetch(url);
     const result = await response.json();
 
     if (result.success) {
@@ -159,7 +159,7 @@ async function showLeaveReview() {
       + "?action=pendingLeaves"
       + "&userId=" + encodeURIComponent(userId);
 
-    const response = await fetch(url);
+    const response = await gasFetch(url);
     const result = await response.json();
 
     if (!result.success) {
@@ -212,13 +212,13 @@ function reviewItem(sheetName, rowNumber, decision) {
     return;
   }
 
-  submitToAppsScript({
+  if (!submitToAppsScript({
     action: "reviewLeave",
     reviewerUserId: userId,
     sheetName: sheetName,
     rowNumber: rowNumber,
     decision: decision
-  });
+  })) return;
 
   showCustomAlert("審核完成", "已送出：" + decision, true, false);
 

@@ -15,13 +15,13 @@ function submitClean() {
   const note = document.getElementById("clean-note").value.trim();
   
 
-  submitToAppsScript({
+  if (!submitToAppsScript({
     action: "clean",
     name: userName,
     userId: userId,
     device: device,
     note: note
-  });
+  })) return;
 
   const msg = `清潔紀錄已送出！\n設備：${device}`;
   showCustomAlert("登記成功", msg, true, false);
@@ -37,7 +37,7 @@ async function fetchLastCleanRecords() {
 
   try {
     const url = gasUrl + "?action=getLastClean";
-    const res = await fetch(url);
+    const res = await gasFetch(url);
     const result = await res.json();
 
     if (!result.success) {

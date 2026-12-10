@@ -17,13 +17,13 @@ function handleClock(type) {
 
       setLoading("正在送出打卡資料...");
 
-      submitToAppsScript({
+      if (!submitToAppsScript({
         name: userName,
         userId: userId,
         type: type,
         lat: lat,
         lng: lng
-      });
+      })) return;
 
       showCustomAlert("打卡成功", type + "打卡資料已送出！", true);
 
@@ -69,7 +69,7 @@ function submitMissedClock() {
     return;
   }
 
-  submitToAppsScript({
+  if (!submitToAppsScript({
     action: "missedClock",
     name: userName,
     userId: userId,
@@ -77,7 +77,7 @@ function submitMissedClock() {
     type: type,
     clockTime: clockTime,
     reason: reason
-  });
+  })) return;
 
   showCustomAlert("申請已送出", "補卡申請已送出，待主管審核！", true, false);
 }
@@ -90,7 +90,7 @@ async function showTodayAttendance() {
 
   try {
     const url = gasUrl + "?action=getTodayAttendance";
-    const res = await fetch(url);
+    const res = await gasFetch(url);
     const result = await res.json();
 
     if (!result.success) {

@@ -7,6 +7,7 @@ async function initLiff() {
     if (isLocalDev) {
       // 本機測試模式：不經過 LINE，直接用假的員工資料
       profile = getLocalMockProfile();
+      idToken = "LOCAL_MOCK"; // 只有測試環境後台開啟 ALLOW_LOCAL_MOCK 時才接受
     } else {
       setLoading("正在初始化 LINE...");
       await liff.init({ liffId: liffId });
@@ -18,6 +19,8 @@ async function initLiff() {
 
       setLoading("正在讀取員工資料...");
       profile = await liff.getProfile();
+      // LIFF 需勾選 openid 權限才拿得到；拿不到時為空字串，交給後台判斷
+      idToken = liff.getIDToken() || "";
     }
 
     userName = profile.displayName;
