@@ -107,6 +107,9 @@ body {
   width: 100%; padding: 12px; border: 1px solid #ced4da; border-radius: 8px; font-size: 15px;
 }
 
+.sales-date-group.is-backfill input { border: 2px solid #fd7e14; background-color: #fff4e6; }
+.sales-date-hint { margin-top: 6px; font-size: 13px; font-weight: 600; color: #d9480f; }
+
 .summary-card {
   background-color: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 10px;
   padding: 12px; margin-bottom: 15px; text-align: left; font-size: 14px; color: #2e7d32; line-height: 1.6;

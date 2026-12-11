@@ -20,7 +20,8 @@ const CLICK_ACTIONS = {
 };
 
 const CHANGE_ACTIONS = {
-  toggleLeaveTimeInputs, checkCustomCategory, fetchSalaryData
+  toggleLeaveTimeInputs, checkCustomCategory, fetchSalaryData,
+  onSalesDateChange
 };
 
 function runDataAction(actions, element, actionName) {

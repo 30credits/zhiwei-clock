@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>知味員工系統</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <link rel="stylesheet" href="css/styles.css?v=20261210">
+  <link rel="stylesheet" href="css/styles.css?v=20261212-backfill">
 </head>
 <body>
 
@@ -250,6 +250,11 @@
 
       <!-- 每日銷售紀錄視圖 -->
       <div id="sales-form" class="sub-card" style="display: none;">
+        <div id="sales-date-group" class="form-group sales-date-group">
+          <label for="sales-date">登記日期（事後補登請選過去的日期）</label>
+          <input id="sales-date" type="date" data-change="onSalesDateChange">
+          <div id="sales-date-hint" class="sales-date-hint" style="display: none;"></div>
+        </div>
         <div id="today-sales-summary" class="summary-card">讀取今日已登記紀錄...</div>
         <div class="form-group">
           <label for="sales-soup">登記羹數 (鍋)</label>
@@ -493,10 +498,10 @@
   <script src="js/salary.js?v=20261211-role"></script>
   <script src="js/petty-cash.js?v=20261211-role"></script>
   <script src="js/role.js?v=20261211-role"></script>
-  <script src="js/sales.js?v=20261211-csp"></script>
+  <script src="js/sales.js?v=20261212-backfill"></script>
   <script src="js/clean.js?v=20261211-csp"></script>
   <script src="js/rules.js?v=20261211-csp"></script>
-  <script src="js/events.js?v=20261211-csp"></script>
+  <script src="js/events.js?v=20261212-backfill"></script>
   <script src="js/main.js?v=20261211-role"></script>
 </body>
 </html>
