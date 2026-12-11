@@ -2,6 +2,9 @@
 <html>
 <head>
   <meta charset="UTF-8">
+  <!-- 只允許執行本站與 LINE LIFF SDK 的 js 檔，禁止行內程式（onclick、<script> 內嵌、onerror 等）。
+       萬一資料裡被塞進 HTML，瀏覽器也不會執行。按鈕事件請用 data-click，見 js/events.js -->
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net; object-src 'none'; base-uri 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>知味員工系統</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -23,22 +26,22 @@
 
       <!-- 主選單 -->
       <div id="home-menu" class="grid-menu">
-        <div class="menu-card card-clock" onclick="showClockMenu()">
+        <div class="menu-card card-clock" data-click="showClockMenu">
           <div class="icon">⏰</div><div class="title">打卡系統</div>
         </div>
-        <div class="menu-card card-staff" onclick="showStaffMenu()">
+        <div class="menu-card card-staff" data-click="showStaffMenu">
           <div class="icon">👤</div><div class="title">員工專區</div>
         </div>
-        <div class="menu-card card-sales" onclick="showSalesForm()">
+        <div class="menu-card card-sales" data-click="showSalesForm">
           <div class="icon">📊</div><div class="title">每日銷售紀錄</div>
         </div>
-        <div class="menu-card card-petty" onclick="showPettyCashForm()">
+        <div class="menu-card card-petty" data-click="showPettyCashForm">
           <div class="icon">💵</div><div class="title">買菜金記帳</div>
         </div>
-        <div class="menu-card card-clean" onclick="showCleanForm()">
+        <div class="menu-card card-clean" data-click="showCleanForm">
           <div class="icon">🧹</div><div class="title">設備清潔紀錄</div>
         </div>
-        <div class="menu-card card-rules" onclick="showRulesView()">
+        <div class="menu-card card-rules" data-click="showRulesView">
           <div class="icon">📖</div><div class="title">工作守則</div>
         </div>
       </div>
@@ -46,36 +49,36 @@
       <!-- 員工專區 -->
       <div id="staff-menu" style="display: none;">
         <div class="grid-menu">
-          <div class="menu-card card-staff" onclick="showLeaveForm()">
+          <div class="menu-card card-staff" data-click="showLeaveForm">
             <div class="icon">📝</div><div class="title">請假申請</div>
           </div>
-          <div class="menu-card card-sales" onclick="showOvertimeForm()">
+          <div class="menu-card card-sales" data-click="showOvertimeForm">
             <div class="icon">⏳</div><div class="title">加班申請</div>
           </div>
-          <div class="menu-card card-clock" onclick="showMissedClockForm()">
+          <div class="menu-card card-clock" data-click="showMissedClockForm">
             <div class="icon">🩹</div><div class="title">補卡申請</div>
           </div>
-          <div class="menu-card card-clean" onclick="showTodayAttendance()">
+          <div class="menu-card card-clean" data-click="showTodayAttendance">
             <div class="icon">📋</div><div class="title">今日出勤</div>
           </div>
-          <div class="menu-card card-sub" onclick="checkSalary()">
+          <div class="menu-card card-sub" data-click="checkSalary">
             <div class="icon">💰</div><div class="title">薪資查詢</div>
           </div>
-          <div class="menu-card card-rules" onclick="checkAnnualLeave()">
+          <div class="menu-card card-rules" data-click="checkAnnualLeave">
             <div class="icon">🌴</div><div class="title">特休查詢</div>
           </div>
-          <div id="review-leave-button" class="menu-card card-petty" style="display: none; grid-column: span 2;" onclick="showLeaveReview()">
+          <div id="review-leave-button" class="menu-card card-petty" style="display: none; grid-column: span 2;" data-click="showLeaveReview">
             <div class="icon">🔍</div><div class="title">主管審核</div>
           </div>
         </div>
-        <button class="btn-clock btn-gray" style="margin-top: 15px;" onclick="showHomeMenu()">返回首頁</button>
+        <button class="btn-clock btn-gray" style="margin-top: 15px;" data-click="showHomeMenu">返回首頁</button>
       </div>
 
       <!-- 打卡選單 -->
       <div id="clock-menu" class="sub-card" style="display: none;">
-        <button class="btn-clock btn-on" onclick="handleClock('上班')">上班打卡</button>
-        <button class="btn-clock btn-off" onclick="handleClock('下班')">下班打卡</button>
-        <button class="btn-clock btn-gray" onclick="showHomeMenu()">返回首頁</button>
+        <button class="btn-clock btn-on" data-click="handleClock" data-arg="上班">上班打卡</button>
+        <button class="btn-clock btn-off" data-click="handleClock" data-arg="下班">下班打卡</button>
+        <button class="btn-clock btn-gray" data-click="showHomeMenu">返回首頁</button>
       </div>
 
       <!-- 補卡申請表單 -->
@@ -100,15 +103,15 @@
           <label for="mc-reason">補卡原因</label>
           <textarea id="mc-reason" placeholder="例：忘記打卡"></textarea>
         </div>
-        <button class="btn-clock btn-blue" onclick="submitMissedClock()">送出補卡申請</button>
-        <button class="btn-clock btn-gray" onclick="showStaffMenu()">返回員工專區</button>
+        <button class="btn-clock btn-blue" data-click="submitMissedClock">送出補卡申請</button>
+        <button class="btn-clock btn-gray" data-click="showStaffMenu">返回員工專區</button>
       </div>
 
       <!-- 今日出勤看板視圖 -->
       <div id="attendance-view" class="sub-card" style="display: none;">
         <h4 style="margin-top:0;">今日門市出勤動態</h4>
         <div id="attendance-list">讀取中...</div>
-        <button class="btn-clock btn-gray" style="margin-top: 15px;" onclick="showStaffMenu()">返回員工專區</button>
+        <button class="btn-clock btn-gray" style="margin-top: 15px;" data-click="showStaffMenu">返回員工專區</button>
       </div>
 
       <!-- 請假表單 -->
@@ -116,7 +119,7 @@
         <h4 style="margin-top:0;">請假申請</h4>
         <div class="form-group">
           <label for="leave-mode">請假範圍</label>
-          <select id="leave-mode" onchange="toggleLeaveTimeInputs()">
+          <select id="leave-mode" data-change="toggleLeaveTimeInputs">
             <option value="時段">時段請假 (指定小時)</option>
             <option value="整天">整天請假 (自動扣除3小時休息)</option>
           </select>
@@ -151,8 +154,8 @@
           <label for="leave-reason">原因</label>
           <textarea id="leave-reason" placeholder="請輸入請假原因"></textarea>
         </div>
-        <button class="btn-clock btn-blue" onclick="submitLeave()">送出請假申請</button>
-        <button class="btn-clock btn-gray" onclick="showStaffMenu()">返回員工專區</button>
+        <button class="btn-clock btn-blue" data-click="submitLeave">送出請假申請</button>
+        <button class="btn-clock btn-gray" data-click="showStaffMenu">返回員工專區</button>
       </div>
 
       <!-- 加班申請表單 -->
@@ -174,42 +177,42 @@
           <label for="overtime-reason">加班原因</label>
           <textarea id="overtime-reason" placeholder="例如：協助備料、請假代班"></textarea>
         </div>
-        <button class="btn-clock btn-teal" onclick="submitOvertime()">送出加班申請</button>
-        <button class="btn-clock btn-gray" onclick="showStaffMenu()">返回員工專區</button>
+        <button class="btn-clock btn-teal" data-click="submitOvertime">送出加班申請</button>
+        <button class="btn-clock btn-gray" data-click="showStaffMenu">返回員工專區</button>
       </div>
 
       <!-- 特休視圖 -->
       <div id="annual-leave-view" class="sub-card" style="display: none;">
         <h4>我的特休</h4>
         <p id="annual-leave-result">查詢中...</p>
-        <button class="btn-clock btn-gray" onclick="showStaffMenu()">返回員工專區</button>
+        <button class="btn-clock btn-gray" data-click="showStaffMenu">返回員工專區</button>
       </div> 
 
       <!-- 薪資表視圖 -->
       <div id="salary-view" class="sub-card" style="display: none;">
         <div class="form-group" id="salary-staff-group" style="display: none; margin-bottom: 15px;">
           <label for="salary-staff-select">選擇員工</label>
-          <select id="salary-staff-select" onchange="fetchSalaryData()"></select>
+          <select id="salary-staff-select" data-change="fetchSalaryData"></select>
         </div>
         <div class="form-group" style="margin-bottom: 15px;">
           <label for="salary-month-select">選擇發放年月</label>
-          <select id="salary-month-select" onchange="fetchSalaryData()"></select>
+          <select id="salary-month-select" data-change="fetchSalaryData"></select>
         </div>
         <div id="salary-result">查詢中...</div>
-        <button class="btn-clock btn-gray" onclick="showStaffMenu()">返回員工專區</button>
+        <button class="btn-clock btn-gray" data-click="showStaffMenu">返回員工專區</button>
       </div>
           
       <!-- 主管審核視圖 -->
       <div id="leave-review-view" class="sub-card" style="display: none;">
         <div id="leave-review-list">讀取中...</div>
-        <button class="btn-clock btn-gray" onclick="showStaffMenu()">返回員工專區</button>
+        <button class="btn-clock btn-gray" data-click="showStaffMenu">返回員工專區</button>
       </div>  
 
       <!-- 買菜金記帳視圖 -->
       <div id="petty-cash-form" class="sub-card" style="display: none;">
         <div class="form-group" id="pc-category-group">
           <label for="pc-category">選擇分類</label>
-          <select id="pc-category" onchange="checkCustomCategory()">
+          <select id="pc-category" data-change="checkCustomCategory">
             <option value="菜">菜</option>
             <option value="麵">麵</option>
             <option value="南北貨">南北貨</option>
@@ -241,8 +244,8 @@
           <label for="pc-note">備註 (可不填)</label>
           <input id="pc-note" type="text" placeholder="例：廠商收據號碼或說明">
         </div>
-        <button class="btn-clock btn-blue" onclick="submitPettyCash()">確認送出</button>
-        <button class="btn-clock btn-gray" onclick="showHomeMenu()">返回首頁</button>
+        <button class="btn-clock btn-blue" data-click="submitPettyCash">確認送出</button>
+        <button class="btn-clock btn-gray" data-click="showHomeMenu">返回首頁</button>
       </div>
 
       <!-- 每日銷售紀錄視圖 -->
@@ -273,8 +276,8 @@
           <input id="sales-expense" type="number" placeholder="無支出可不填">
         </div>
         
-        <button class="btn-clock btn-blue" onclick="submitSales()">確認送出</button>
-        <button class="btn-clock btn-gray" onclick="showHomeMenu()">返回首頁</button>
+        <button class="btn-clock btn-blue" data-click="submitSales">確認送出</button>
+        <button class="btn-clock btn-gray" data-click="showHomeMenu">返回首頁</button>
       </div>
 
       <!-- 設備清潔紀錄視圖 -->
@@ -294,15 +297,15 @@
           <label for="clean-note">備註 (可不填)</label>
           <input id="clean-note" type="text" placeholder="例：異常說明或備註">
         </div>
-        <button class="btn-clock btn-blue" onclick="submitClean()">確認登記清潔</button>
-        <button class="btn-clock btn-teal" onclick="fetchLastCleanRecords()">📋 查詢各設備上次清潔日期</button>
+        <button class="btn-clock btn-blue" data-click="submitClean">確認登記清潔</button>
+        <button class="btn-clock btn-teal" data-click="fetchLastCleanRecords">📋 查詢各設備上次清潔日期</button>
         
         <!-- 上次清潔資訊卡片 -->
         <div id="clean-history-box" class="summary-card" style="display: none; margin-top: 15px; background-color: #f8f9fa; border-color: #ced4da; color: #333;">
           <div id="clean-history-content">讀取中...</div>
         </div>
 
-        <button class="btn-clock btn-gray" style="margin-top: 8px;" onclick="showHomeMenu()">返回首頁</button>
+        <button class="btn-clock btn-gray" style="margin-top: 8px;" data-click="showHomeMenu">返回首頁</button>
       </div>
 
       <!-- 工作守則視圖 -->
@@ -310,7 +313,7 @@
         <h4 style="margin-top:0; margin-bottom:15px;">知味店務工作手則 (SOP)</h4>
 
         <div class="rule-item">
-          <div class="rule-header" onclick="toggleRule('rule-1')">
+          <div class="rule-header" data-click="toggleRule" data-arg="rule-1">
             <span>一、值班店長管理職責</span><span>▼</span>
           </div>
           <div id="rule-1" class="rule-content" style="display: none;">
@@ -324,7 +327,7 @@
         </div>
 
         <div class="rule-item">
-          <div class="rule-header" onclick="toggleRule('rule-2')">
+          <div class="rule-header" data-click="toggleRule" data-arg="rule-2">
             <span>二、出勤、人事與職場紀律規範</span><span>▼</span>
           </div>
           <div id="rule-2" class="rule-content" style="display: none;">
@@ -344,7 +347,7 @@
         </div>
 
         <div class="rule-item">
-          <div class="rule-header" onclick="toggleRule('rule-3')">
+          <div class="rule-header" data-click="toggleRule" data-arg="rule-3">
             <span>三、門市衛生習慣、待客處置</span><span>▼</span>
           </div>
           <div id="rule-3" class="rule-content" style="display: none;">
@@ -365,7 +368,7 @@
         </div>
 
         <div class="rule-item">
-          <div class="rule-header" onclick="toggleRule('rule-4')">
+          <div class="rule-header" data-click="toggleRule" data-arg="rule-4">
             <span>四、職場安全與危險設備操作 ⚠️</span><span>▼</span>
           </div>
           <div id="rule-4" class="rule-content" style="display: none;">
@@ -385,7 +388,7 @@
         </div>
 
         <div class="rule-item">
-          <div class="rule-header" onclick="toggleRule('rule-5')">
+          <div class="rule-header" data-click="toggleRule" data-arg="rule-5">
             <span>五、水電瓦斯、節能與設備保養 💡</span><span>▼</span>
           </div>
           <div id="rule-5" class="rule-content" style="display: none;">
@@ -400,7 +403,7 @@
         </div>
 
         <div class="rule-item">
-          <div class="rule-header" onclick="toggleRule('rule-6')">
+          <div class="rule-header" data-click="toggleRule" data-arg="rule-6">
             <span>六、班別職責與開閉店流程</span><span>▼</span>
           </div>
           <div id="rule-6" class="rule-content" style="display: none;">
@@ -421,7 +424,7 @@
         </div>
 
         <div class="rule-item">
-          <div class="rule-header" onclick="toggleRule('rule-7')">
+          <div class="rule-header" data-click="toggleRule" data-arg="rule-7">
             <span>七、核心料理與備料標準 (SOP)</span><span>▼</span>
           </div>
           <div id="rule-7" class="rule-content" style="display: none;">
@@ -449,7 +452,7 @@
         </div>
 
         <div class="rule-item">
-          <div class="rule-header" onclick="toggleRule('rule-8')">
+          <div class="rule-header" data-click="toggleRule" data-arg="rule-8">
             <span>八、食材保存與先進先出 (FIFO)</span><span>▼</span>
           </div>
           <div id="rule-8" class="rule-content" style="display: none;">
@@ -459,7 +462,7 @@
         </div>
 
         <div class="rule-item">
-          <div class="rule-header" onclick="toggleRule('rule-10')">
+          <div class="rule-header" data-click="toggleRule" data-arg="rule-10">
             <span>九、財務、記帳與設備維護</span><span>▼</span>
           </div>
           <div id="rule-10" class="rule-content" style="display: none;">
@@ -469,7 +472,7 @@
           </div>
         </div>
 
-        <button class="btn-clock btn-gray" style="margin-top: 15px;" onclick="showHomeMenu()">返回首頁</button>
+        <button class="btn-clock btn-gray" style="margin-top: 15px;" data-click="showHomeMenu">返回首頁</button>
       </div>
       
       <!-- 結果提示卡片 -->
@@ -477,21 +480,22 @@
         <div style="background: white; padding: 20px; border-radius: 12px; width: 80%; max-width: 300px; text-align: center;">
           <h4 id="modal-title" style="margin-top: 0; color: #333;">登記成功</h4>
           <p id="modal-msg" style="font-size: 15px; color: #555; white-space: pre-line; margin: 15px 0; line-height: 1.5;"></p>
-          <button class="btn-clock btn-blue" style="margin: 0; padding: 10px;" onclick="closeModal()">確定</button>
+          <button class="btn-clock btn-blue" style="margin: 0; padding: 10px;" data-click="closeModal">確定</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="js/config.js?v=20261211-deposit"></script>
-  <script src="js/common.js?v=20261211-deposit"></script>
-  <script src="js/clock.js?v=20261211-deposit"></script>
-  <script src="js/leave.js?v=20261211-deposit"></script>
-  <script src="js/salary.js?v=20261211-deposit"></script>
-  <script src="js/petty-cash.js?v=20261211-deposit"></script>
-  <script src="js/sales.js?v=20261211-deposit"></script>
-  <script src="js/clean.js?v=20261211-deposit"></script>
-  <script src="js/rules.js?v=20261211-deposit"></script>
-  <script src="js/main.js?v=20261211-deposit"></script>
+  <script src="js/config.js?v=20261211-csp"></script>
+  <script src="js/common.js?v=20261211-csp"></script>
+  <script src="js/clock.js?v=20261211-csp"></script>
+  <script src="js/leave.js?v=20261211-csp"></script>
+  <script src="js/salary.js?v=20261211-csp"></script>
+  <script src="js/petty-cash.js?v=20261211-csp"></script>
+  <script src="js/sales.js?v=20261211-csp"></script>
+  <script src="js/clean.js?v=20261211-csp"></script>
+  <script src="js/rules.js?v=20261211-csp"></script>
+  <script src="js/events.js?v=20261211-csp"></script>
+  <script src="js/main.js?v=20261211-csp"></script>
 </body>
 </html>

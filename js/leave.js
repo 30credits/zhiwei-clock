@@ -198,8 +198,8 @@ async function showLeaveReview() {
           <div style="font-size:14px; color:#444; margin-bottom:4px;"><strong>時間：</strong>${escapeHtml(item.startDate)} ${escapeHtml(item.startTime)} ~ ${escapeHtml(item.endDate)} ${escapeHtml(item.endTime)}</div>
           ${(!isOvertime && !isMissedClock) ? `<div style="font-size:14px; color:#444; margin-bottom:4px;"><strong>請假時數：</strong>${escapeHtml(item.hours)} 小時</div>` : ''}
           <div style="font-size:14px; color:#444; margin-bottom:12px;"><strong>原因：</strong>${escapeHtml(item.reason)}</div>
-          <button class="btn-clock btn-on" style="margin:5px 0;" onclick="reviewItem(${index}, '已核准')">核准</button>
-          <button class="btn-clock btn-off" style="margin:5px 0;" onclick="reviewItem(${index}, '已駁回')">駁回</button>
+          <button class="btn-clock btn-on" style="margin:5px 0;" data-click="reviewItem" data-arg="${index}" data-arg2="已核准">核准</button>
+          <button class="btn-clock btn-off" style="margin:5px 0;" data-click="reviewItem" data-arg="${index}" data-arg2="已駁回">駁回</button>
         </div>
       `;
     });
@@ -216,7 +216,7 @@ async function showLeaveReview() {
 let pendingReviewItems = [];
 
 async function reviewItem(index, decision) {
-  const item = pendingReviewItems[index];
+  const item = pendingReviewItems[Number(index)];
   if (!item) return;
 
   if (!confirm("確定要" + decision + "這筆申請嗎？")) {
