@@ -140,10 +140,12 @@ async function checkReviewerPermission() {
     const result = await response.json();
 
     if (result.success) {
+      // 後台只對店長、管理員回傳成功
       const btn = document.getElementById("review-leave-button");
       if (btn) {
         btn.style.display = "flex";
       }
+      enableOwnerDeposit();
     }
   } catch (error) {
     console.log("審核權限檢查失敗", error);
