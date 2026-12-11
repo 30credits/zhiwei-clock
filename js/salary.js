@@ -109,7 +109,7 @@ async function fetchSalaryData() {
 
     let html = `
       <div style="text-align:left; border:1px solid #e0e0e0; border-radius:10px; padding:15px; margin:12px 0; background:#fff; white-space: pre-line; line-height: 1.6;">
-        ${result.displayText}
+        ${escapeHtml(result.displayText)}
       </div>
     `;
 

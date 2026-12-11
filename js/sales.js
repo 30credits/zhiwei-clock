@@ -29,9 +29,9 @@ async function fetchTodaySalesSummary() {
 
     if (result.success) {
       const data = result.data;
-      const soupText = data.soupList.length > 0 ? data.soupList.join(" + ") : "無";
-      const riceText = data.riceList.length > 0 ? data.riceList.join(" + ") : "無";
-      const expenseText = data.expenseList.length > 0 ? data.expenseList.join("  ") : "無";
+      const soupText = data.soupList.length > 0 ? escapeHtml(data.soupList.join(" + ")) : "無";
+      const riceText = data.riceList.length > 0 ? escapeHtml(data.riceList.join(" + ")) : "無";
+      const expenseText = data.expenseList.length > 0 ? escapeHtml(data.expenseList.join("  ")) : "無";
 
       // 計算目前淨總數
       const soupTotal = Math.round((data.totalSoup || 0) * 100) / 100;
