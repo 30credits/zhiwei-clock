@@ -12,6 +12,18 @@ function showPettyCashForm() {
   checkCustomCategory();
 }
 
+// 「店主入金」只給店長、管理員：選單預設沒有這個選項，確認有主管權限後才加進去。
+// （後台也會檢查，員工就算自己送出店主入金也會被拒絕）
+function enableOwnerDeposit() {
+  const select = document.getElementById("pc-category");
+  if (!select || select.querySelector('option[value="店主入金"]')) return;
+
+  const option = document.createElement("option");
+  option.value = "店主入金";
+  option.textContent = "💵 店主入金 (+錢)";
+  select.insertBefore(option, select.querySelector('option[value="其他"]'));
+}
+
 function checkCustomCategory() {
   const cat = document.getElementById("pc-category").value;
   const customGroup = document.getElementById("pc-custom-category-group");

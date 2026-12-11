@@ -28,6 +28,18 @@ function gasFetch(url) {
   return fetch(url + separator + "idToken=" + encodeURIComponent(idToken));
 }
 
+// 把文字裡的 HTML 特殊符號轉成一般文字。
+// 後台回傳的資料（員工填的原因、備註、LINE 名稱等）要放進 innerHTML 前一律先經過這裡，
+// 否則有人在欄位裡填 <img onerror=...> 這類內容，就會在別人（例如店長）的畫面上執行。
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 let isSubmitting = false;
 
 // 送出中：蓋一層半透明遮罩，避免等待後台回應時重複點擊

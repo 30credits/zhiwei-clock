@@ -120,13 +120,13 @@ async function showTodayAttendance() {
 
       if (emp.records.length > 0) {
         badge = `<span style="background:#198754; color:#fff; font-size:12px; padding:2px 8px; border-radius:10px;">出勤中 (${emp.records.length}筆)</span>`;
-        detail = emp.records.map(r => `• ${r.type}：<b>${r.time}</b>`).join("<br>");
+        detail = emp.records.map(r => `• ${escapeHtml(r.type)}：<b>${escapeHtml(r.time)}</b>`).join("<br>");
       }
 
       html += `
         <div style="text-align:left; border:1px solid #e0e0e0; border-radius:10px; padding:12px; margin-bottom:10px; background:#fff;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-weight:bold; font-size:15px;">${emp.name}</span>
+            <span style="font-weight:bold; font-size:15px;">${escapeHtml(emp.name)}</span>
             ${badge}
           </div>
           <div style="font-size:13px; color:#555; line-height:1.5;">${detail}</div>

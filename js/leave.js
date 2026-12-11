@@ -117,10 +117,10 @@ async function checkAnnualLeave() {
 
     if (result.success) {
       document.getElementById("annual-leave-result").innerHTML =
-        `<b>年度：</b>${result.year} 年<br>` +
-        `<b>總特休：</b>${result.totalDays} 天 (${result.totalHours} 小時)<br>` +
-        `<b>已使用：</b>${result.usedHours} 小時<br>` +
-        `<b style="color: #198754; font-size: 16px;">剩餘特休：${result.displayText} (${result.remainingHours} 小時)</b>`;
+        `<b>年度：</b>${escapeHtml(result.year)} 年<br>` +
+        `<b>總特休：</b>${escapeHtml(result.totalDays)} 天 (${escapeHtml(result.totalHours)} 小時)<br>` +
+        `<b>已使用：</b>${escapeHtml(result.usedHours)} 小時<br>` +
+        `<b style="color: #198754; font-size: 16px;">剩餘特休：${escapeHtml(result.displayText)} (${escapeHtml(result.remainingHours)} 小時)</b>`;
     } else {
       document.getElementById("annual-leave-result").innerText =
         result.status || "查詢失敗";
@@ -140,10 +140,12 @@ async function checkReviewerPermission() {
     const result = await response.json();
 
     if (result.success) {
+      // 後台只對店長、管理員回傳成功
       const btn = document.getElementById("review-leave-button");
       if (btn) {
         btn.style.display = "flex";
       }
+      enableOwnerDeposit();
     }
   } catch (error) {
     console.log("審核權限檢查失敗", error);
@@ -177,9 +179,10 @@ async function showLeaveReview() {
       return;
     }
 
+    pendingReviewItems = items;
     let html = "";
 
-    items.forEach(function(item) {
+    items.forEach(function(item, index) {
       const isOvertime = (item.type === "加班");
       const isMissedClock = (item.type === "補卡");
       let tagColor = "#0d6efd";
@@ -189,14 +192,14 @@ async function showLeaveReview() {
       html += `
         <div style="text-align:left; border:1px solid #e0e0e0; border-radius:10px; padding:15px; margin:12px 0; background-color:#fff;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:16px; font-weight:bold;">${item.name}</span>
-            <span style="background:${tagColor}; color:#fff; font-size:12px; padding:3px 8px; border-radius:12px;">${item.type} - ${item.subType}</span>
+            <span style="font-size:16px; font-weight:bold;">${escapeHtml(item.name)}</span>
+            <span style="background:${tagColor}; color:#fff; font-size:12px; padding:3px 8px; border-radius:12px;">${escapeHtml(item.type)} - ${escapeHtml(item.subType)}</span>
           </div>
-          <div style="font-size:14px; color:#444; margin-bottom:4px;"><strong>時間：</strong>${item.startDate} ${item.startTime} ~ ${item.endDate} ${item.endTime}</div>
-          ${(!isOvertime && !isMissedClock) ? `<div style="font-size:14px; color:#444; margin-bottom:4px;"><strong>請假時數：</strong>${item.hours} 小時</div>` : ''}
-          <div style="font-size:14px; color:#444; margin-bottom:12px;"><strong>原因：</strong>${item.reason}</div>
-          <button class="btn-clock btn-on" style="margin:5px 0;" onclick="reviewItem('${item.sheetName}', ${item.rowNumber}, '已核准')">核准</button>
-          <button class="btn-clock btn-off" style="margin:5px 0;" onclick="reviewItem('${item.sheetName}', ${item.rowNumber}, '已駁回')">駁回</button>
+          <div style="font-size:14px; color:#444; margin-bottom:4px;"><strong>時間：</strong>${escapeHtml(item.startDate)} ${escapeHtml(item.startTime)} ~ ${escapeHtml(item.endDate)} ${escapeHtml(item.endTime)}</div>
+          ${(!isOvertime && !isMissedClock) ? `<div style="font-size:14px; color:#444; margin-bottom:4px;"><strong>請假時數：</strong>${escapeHtml(item.hours)} 小時</div>` : ''}
+          <div style="font-size:14px; color:#444; margin-bottom:12px;"><strong>原因：</strong>${escapeHtml(item.reason)}</div>
+          <button class="btn-clock btn-on" style="margin:5px 0;" onclick="reviewItem(${index}, '已核准')">核准</button>
+          <button class="btn-clock btn-off" style="margin:5px 0;" onclick="reviewItem(${index}, '已駁回')">駁回</button>
         </div>
       `;
     });
@@ -209,7 +212,13 @@ async function showLeaveReview() {
   }
 }
 
-async function reviewItem(sheetName, rowNumber, decision) {
+// 待審清單：按鈕只帶清單裡的序號，工作表名稱與列號從這裡取，不經過 HTML
+let pendingReviewItems = [];
+
+async function reviewItem(index, decision) {
+  const item = pendingReviewItems[index];
+  if (!item) return;
+
   if (!confirm("確定要" + decision + "這筆申請嗎？")) {
     return;
   }
@@ -217,8 +226,8 @@ async function reviewItem(sheetName, rowNumber, decision) {
   const result = await submitToAppsScript({
     action: "reviewLeave",
     reviewerUserId: userId,
-    sheetName: sheetName,
-    rowNumber: rowNumber,
+    sheetName: item.sheetName,
+    rowNumber: item.rowNumber,
     decision: decision
   }, "審核失敗");
   if (!result) return;

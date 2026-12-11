@@ -41,7 +41,7 @@ async function fetchLastCleanRecords() {
     const result = await res.json();
 
     if (!result.success) {
-      historyContent.innerHTML = "❌ 查詢失敗：" + (result.status || "後端異常");
+      historyContent.innerText = "❌ 查詢失敗：" + (result.status || "後端異常");
       return;
     }
 
@@ -51,8 +51,8 @@ async function fetchLastCleanRecords() {
     targetDevices.forEach(dev => {
       if (data[dev]) {
         const item = data[dev];
-        const noteText = item.note ? ` (${item.note})` : "";
-        html += `• <b>${dev}</b>：${item.date} <span style="color:#666;">[${item.person}]</span>${noteText}<br>`;
+        const noteText = item.note ? ` (${escapeHtml(item.note)})` : "";
+        html += `• <b>${dev}</b>：${escapeHtml(item.date)} <span style="color:#666;">[${escapeHtml(item.person)}]</span>${noteText}<br>`;
       } else {
         html += `• <b>${dev}</b>：<span style="color:#999;">尚未有清潔紀錄</span><br>`;
       }
@@ -60,6 +60,6 @@ async function fetchLastCleanRecords() {
 
     historyContent.innerHTML = html;
   } catch (err) {
-    historyContent.innerHTML = "❌ 連線錯誤：" + err.message;
+    historyContent.innerText = "❌ 連線錯誤：" + err.message;
   }
 }
