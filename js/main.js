@@ -29,7 +29,7 @@ async function initLiff() {
     document.getElementById("user-name").innerText = userName;
     document.getElementById("user-picture").src = profile.pictureUrl || "";
 
-    checkReviewerPermission();
+    initRole(); // 不等它：主管功能在職權確認後才出現（上次記住的會先套用）
     document.getElementById("loading").style.display = "none";
     document.getElementById("main-content").style.display = "block";
 
