@@ -2,7 +2,6 @@
 // 店長可從「選擇員工」下拉選單查看其他員工的薪資；其他人只會看到自己的薪資。
 
 const SALARY_MONTH_COUNT = 24; // 月份下拉選單列出最近幾個月
-let salaryStaffLoaded = false;
 let salaryRequestSeq = 0; // 快速切換選單時，只顯示最後一次查詢的結果
 
 function checkSalary() {
@@ -11,7 +10,6 @@ function checkSalary() {
   document.getElementById("page-subtitle").innerText = "薪資明細";
 
   initSalaryMonthOptions();
-  loadSalaryStaffList();
   fetchSalaryData();
 }
 
@@ -32,42 +30,42 @@ function initSalaryMonthOptions() {
   select.selectedIndex = 0; // 預設當月
 }
 
-// 只有店長能拿到員工清單；其他人或後台不支援時，員工下拉選單維持隱藏
-async function loadSalaryStaffList() {
-  if (salaryStaffLoaded) return;
+// 店長的「選擇員工」下拉選單。員工清單在開啟頁面時就跟著職權一起取得（見 role.js），
+// 進薪資頁不用再等後台。staffList 為 null 代表不是店長，選單隱藏、只查本人。
+function setSalaryStaffList(staffList) {
+  const group = document.getElementById("salary-staff-group");
+  const select = document.getElementById("salary-staff-select");
 
-  try {
-    const url = gasUrl
-      + "?action=salaryStaffList"
-      + "&userId=" + encodeURIComponent(userId);
-
-    const response = await gasFetch(url);
-    const result = await response.json();
-
-    if (!result.success || !Array.isArray(result.staff)) return;
-    salaryStaffLoaded = true;
-
-    const select = document.getElementById("salary-staff-select");
+  if (!staffList) {
+    const wasViewingOther = group.style.display !== "none" && select.value && select.value !== userId;
+    group.style.display = "none";
     select.innerHTML = "";
-
-    const self = document.createElement("option");
-    self.value = userId;
-    self.textContent = `${userName}（本人）`;
-    select.appendChild(self);
-
-    result.staff.forEach(function(staff) {
-      if (staff.userId === userId) return;
-      const option = document.createElement("option");
-      option.value = staff.userId;
-      option.textContent = staff.name + (staff.enabled ? "" : "（未啟用）");
-      select.appendChild(option);
-    });
-
-    select.value = userId;
-    document.getElementById("salary-staff-group").style.display = "block";
-  } catch (error) {
-    console.log("員工清單載入失敗", error);
+    if (wasViewingOther && document.getElementById("salary-view").style.display !== "none") {
+      fetchSalaryData(); // 原本在看別人的薪資，改回顯示本人
+    }
+    return;
   }
+
+  const previous = select.value || userId;
+  select.innerHTML = "";
+
+  const self = document.createElement("option");
+  self.value = userId;
+  self.textContent = `${userName}（本人）`;
+  select.appendChild(self);
+
+  staffList.forEach(function(staff) {
+    if (!staff || !staff.userId || staff.userId === userId) return;
+    const option = document.createElement("option");
+    option.value = staff.userId;
+    option.textContent = staff.name + (staff.enabled ? "" : "（未啟用）");
+    select.appendChild(option);
+  });
+
+  // 清單更新時保留原本選的人（那個人還在清單裡的話）
+  select.value = previous;
+  if (select.value !== previous) select.value = userId;
+  group.style.display = "block";
 }
 
 function getSalaryTargetUserId() {
