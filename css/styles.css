@@ -150,11 +150,9 @@ body {
   color: #0d6efd; background: #f1f6ff; border: 1px dashed #0d6efd; border-radius: 10px; cursor: pointer;
 }
 
-/* 買菜金報告：依日期分組，每筆一列「分類｜金額｜備註｜編輯 刪除」 */
+/* 買菜金報告：選一天，每筆一列「分類｜金額｜備註｜編輯 刪除」 */
 .pr-head, .pr-item { display: grid; grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr) 72px; gap: 6px; align-items: center; text-align: left; }
-.pr-head { font-size: 13px; font-weight: 600; color: #495057; background: #f1f3f5; padding: 8px 6px; border-radius: 8px; }
-.pr-day { margin-top: 10px; }
-.pr-day-title { font-size: 13px; font-weight: 700; color: #343a40; padding: 6px 2px; border-bottom: 2px solid #dee2e6; text-align: left; }
+.pr-head { font-size: 13px; font-weight: 600; color: #495057; background: #f1f3f5; padding: 8px 6px; border-radius: 8px; margin-bottom: 2px; }
 .pr-item { padding: 8px 6px; border-bottom: 1px solid #e9ecef; font-size: 14px; }
 .pr-category-name { font-weight: 600; color: #212529; word-break: break-all; }
 .pr-meta { font-size: 12px; color: #868e96; margin-top: 2px; }

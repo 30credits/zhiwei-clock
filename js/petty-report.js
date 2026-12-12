@@ -1,11 +1,11 @@
-// 買菜金報告（只有店長看得到，見 role.js）：選月份 → 依日期列出當月每一筆（分類｜金額｜備註）。
+// 買菜金報告（只有店長看得到，見 role.js）：選日期 → 列出當天每一筆（分類｜金額｜備註）。
 // 每一筆後面有編輯（筆）和刪除（垃圾桶）按鈕：
 //   編輯：這一筆變成和買菜金記帳一樣的欄位（分類下拉、金額整數、備註），送出前確認，規則和記帳一樣
 //   刪除：確認後刪除
 // 每一筆用後台給的 8 碼編號辨認。權限、檢查都在後台（petty-report.gs），這裡只負責畫面。
 
 const PR_WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
-let prRequestSeq = 0;   // 快速切換月份時，只顯示最後一次查詢的結果
+let prRequestSeq = 0;   // 快速切換日期時，只顯示最後一次查詢的結果
 let prData = null;      // 目前畫面上的報告
 let prEditingId = null; // 正在編輯的那一筆
 
@@ -25,8 +25,8 @@ function setPettyReportEnabled(enabled) {
 }
 
 async function fetchPettyCashReport() {
-  const select = document.getElementById("pr-month-select");
-  const month = select.value;
+  const select = document.getElementById("pr-date-select");
+  const date = select.value;
   const seq = ++prRequestSeq;
   const list = document.getElementById("pr-list");
   prData = null;
@@ -35,7 +35,7 @@ async function fetchPettyCashReport() {
   list.innerText = "查詢中...";
 
   try {
-    const url = gasUrl + "?action=pettyCashReport" + (month ? "&month=" + encodeURIComponent(month) : "");
+    const url = gasUrl + "?action=pettyCashReport" + (date ? "&date=" + encodeURIComponent(date) : "");
     const response = await gasFetch(url);
     const result = await response.json();
     if (seq !== prRequestSeq) return;
@@ -46,14 +46,14 @@ async function fetchPettyCashReport() {
         : "查詢失敗：" + (result.status || "後台沒有說明原因");
       return;
     }
-    // 沒有編號就無法修改、刪除：當作後台還沒更新
-    if (!Array.isArray(result.items) || result.items.some(item => !item.id)) {
+    // 沒有日期清單（舊版依月份查詢的後台）或沒有編號（無法修改、刪除）：當作後台還沒更新
+    if (!result.date || !Array.isArray(result.dates) || !Array.isArray(result.items) || result.items.some(item => !item.id)) {
       list.innerText = "後台尚未更新，暫時無法使用買菜金報告。";
       return;
     }
 
     prData = result;
-    fillPettyReportMonths(result.months || [], result.month);
+    fillPettyReportDates(result.dates, result.date);
     renderPettyCashReport();
   } catch (error) {
     if (seq !== prRequestSeq) return;
@@ -61,16 +61,16 @@ async function fetchPettyCashReport() {
   }
 }
 
-// 月份下拉選單：後台回傳有資料的月份（含當月），顯示成「2026/12」
-function fillPettyReportMonths(months, selected) {
-  const select = document.getElementById("pr-month-select");
+// 日期下拉選單：後台回傳有資料的日期（含今天，新的在前），顯示成「2026/12/12 (六)」
+function fillPettyReportDates(dates, selected) {
+  const select = document.getElementById("pr-date-select");
   const current = [...select.options].map(option => option.value).join();
-  if (current !== months.join()) {
+  if (current !== dates.join()) {
     select.innerHTML = "";
-    months.forEach(month => {
+    dates.forEach(date => {
       const option = document.createElement("option");
-      option.value = month;
-      option.textContent = month.replace("-", "/");
+      option.value = date;
+      option.textContent = prDayLabel(date);
       select.appendChild(option);
     });
   }
@@ -84,23 +84,10 @@ function renderPettyCashReport() {
 
   summary.innerText = `共 ${items.length} 筆｜支出 $${prMoney(prData.totalExpense)}｜入金 $${prMoney(prData.totalDeposit)}`;
   if (items.length === 0) {
-    list.innerHTML = '<div class="records-empty">這個月份沒有買菜金紀錄</div>';
+    list.innerHTML = '<div class="records-empty">這一天沒有買菜金紀錄</div>';
     return;
   }
-
-  // 依日期分組（後台已經排好：新的在前）
-  let html = "";
-  let lastDate = "";
-  items.forEach(item => {
-    if (item.date !== lastDate) {
-      if (lastDate) html += "</div>";
-      html += `<div class="pr-day"><div class="pr-day-title">${escapeHtml(prDayLabel(item.date))}</div>`;
-      lastDate = item.date;
-    }
-    html += prItemHtml(item);
-  });
-  html += "</div>";
-  list.innerHTML = html;
+  list.innerHTML = items.map(prItemHtml).join("");
 }
 
 function prItemHtml(item) {
