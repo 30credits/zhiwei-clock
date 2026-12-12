@@ -150,6 +150,39 @@ body {
   color: #0d6efd; background: #f1f6ff; border: 1px dashed #0d6efd; border-radius: 10px; cursor: pointer;
 }
 
+/* 買菜金報告：選一天，每筆一列「分類｜金額｜備註｜編輯 刪除」 */
+.pr-date-row { display: flex; gap: 8px; align-items: stretch; }
+.pr-date-row select { flex: 1; min-width: 0; }
+.pr-export-btn {
+  flex: none; padding: 0 12px; min-height: 46px; border: none; border-radius: 8px; cursor: pointer;
+  background: #20c997; color: #fff; font-size: 14px; font-weight: bold; white-space: nowrap;
+}
+.pr-export-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pr-summary { text-align: left; font-size: 14px; color: #343a40; background: #fff8f0; border: 1px solid #ffd8a8; border-radius: 10px; padding: 8px 10px; margin: 4px 0 10px; }
+.pr-summary:empty { display: none; }
+.pr-summary-line { line-height: 1.7; }
+.pr-summary-label { font-weight: 700; }
+.pr-head, .pr-item { display: grid; grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr) 72px; gap: 6px; align-items: center; text-align: left; }
+.pr-head { font-size: 13px; font-weight: 600; color: #495057; background: #f1f3f5; padding: 8px 6px; border-radius: 8px; margin-bottom: 2px; }
+.pr-item { padding: 8px 6px; border-bottom: 1px solid #e9ecef; font-size: 14px; }
+.pr-category-name { font-weight: 600; color: #212529; word-break: break-all; }
+.pr-meta { font-size: 12px; color: #868e96; margin-top: 2px; }
+.pr-amount { font-weight: 600; color: #c92a2a; white-space: nowrap; }
+.pr-amount.is-deposit { color: #2b8a3e; }
+.pr-note { font-size: 13px; color: #495057; word-break: break-all; }
+.pr-muted { color: #adb5bd; }
+.pr-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.pr-icon-btn {
+  width: 34px; height: 34px; padding: 0; border: none; border-radius: 8px; cursor: pointer;
+  background: #f1f3f5; color: #495057; display: flex; align-items: center; justify-content: center;
+}
+.pr-icon-btn:active, .pr-icon-btn:hover { background: #e7f1ff; color: #0d6efd; }
+.pr-icon-btn.is-danger:active, .pr-icon-btn.is-danger:hover { background: #fff5f5; color: #dc3545; }
+.pr-edit { padding: 12px 8px; margin: 6px 0; border: 2px solid #0d6efd; border-radius: 10px; background: #f8fbff; }
+.pr-edit .form-group { margin: 0 0 8px; }
+.pr-edit-actions { display: flex; gap: 8px; }
+.pr-edit-actions .btn-clock { margin: 0; padding: 10px; }
+
 .sales-date-group.is-backfill input { border: 2px solid #fd7e14; background-color: #fff4e6; }
 .sales-date-hint { margin-top: 6px; font-size: 13px; font-weight: 600; color: #d9480f; }
 

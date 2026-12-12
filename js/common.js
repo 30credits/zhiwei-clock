@@ -123,6 +123,7 @@ function hideAllViews() {
   document.getElementById("clean-form").style.display = "none";
   document.getElementById("rules-view").style.display = "none";
   document.getElementById("records-view").style.display = "none";
+  document.getElementById("petty-report-view").style.display = "none";
 }
 
 function showHomeMenu() {

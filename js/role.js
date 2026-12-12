@@ -1,10 +1,10 @@
-// 職權：決定要不要顯示主管功能（主管審核按鈕、買菜金的「店主入金」、薪資與打卡紀錄的「選擇員工」）
+// 職權：決定要不要顯示主管功能（主管審核按鈕、買菜金的「店主入金」、薪資與打卡紀錄的「選擇員工」、買菜金報告）
 //
 // 開啟頁面時先套用這支手機上次記住的職權，主管功能馬上就出現，不用等後台；
 // 同時向後台確認最新職權（店長、管理員順便帶回員工清單），有變動就更新畫面並記下來。
 // 這只影響畫面顯示：真正的權限都由後台檢查，就算有人改了手機裡記住的資料，也拿不到別人的資料。
 
-const NO_ROLE = { canReview: false, canViewAllSalary: false, canViewAllClockRecords: false, staff: [] };
+const NO_ROLE = { canReview: false, canViewAllSalary: false, canViewAllClockRecords: false, canManagePettyCash: false, staff: [] };
 
 function roleCacheKey() {
   return "zhiwei-role:" + (isDevEnv ? "dev:" : "") + userId;
@@ -21,7 +21,7 @@ function loadCachedRole() {
 
 function saveCachedRole(role) {
   try {
-    if (role.canReview || role.canViewAllSalary || role.canViewAllClockRecords) {
+    if (role.canReview || role.canViewAllSalary || role.canViewAllClockRecords || role.canManagePettyCash) {
       localStorage.setItem(roleCacheKey(), JSON.stringify(role));
     } else {
       localStorage.removeItem(roleCacheKey());
@@ -39,6 +39,8 @@ function normalizeRole(data) {
     canViewAllSalary: !!(data && data.canViewAllSalary),
     // 舊後台沒有這個欄位：不顯示打卡紀錄的員工選單（舊後台也查不了別人的打卡紀錄）
     canViewAllClockRecords: !!(data && data.canViewAllClockRecords),
+    // 舊後台沒有這個欄位：不顯示買菜金報告（舊後台也沒有報告功能）
+    canManagePettyCash: !!(data && data.canManagePettyCash),
     staff: staff || []
   };
 }
@@ -54,6 +56,7 @@ function applyRole(role) {
   setOwnerDepositEnabled(role.canReview);
   setSalaryStaffList(role.canViewAllSalary ? role.staff : null);          // 只有店長
   setRecordsStaffList(role.canViewAllClockRecords ? role.staff : null);   // 店長、管理員
+  setPettyReportEnabled(role.canManagePettyCash);                         // 只有店長
 }
 
 // 店長用的「選擇員工」下拉選單：本人排第一，接著 extraOptions（例如「全部員工」），再來是其他員工。

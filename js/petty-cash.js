@@ -91,12 +91,51 @@ document.addEventListener("input", cleanPettyCashAmount);
 document.addEventListener("compositionend", cleanPettyCashAmount);
 
 function showPettyCashAmountHint(input) {
-  const row = input.closest(".pc-row");
+  // 記帳的區塊（.pc-row）或買菜金報告的編輯欄（.pr-edit，見 petty-report.js）
+  const row = input.closest(".pc-row, .pr-edit");
   const hint = row && row.querySelector(".pc-amount-hint");
   if (!hint) return;
   hint.style.display = "block";
   clearTimeout(hint._timer);
   hint._timer = setTimeout(() => { hint.style.display = "none"; }, 2500);
+}
+
+// 讀出一組欄位（記帳的區塊、報告的編輯欄共用）：
+// { blank: 完全沒填, problem: 有問題時的說明, category, amount, note }
+function readPettyCashFields(container) {
+  const selected = container.querySelector(".pc-category").value;
+  const custom = container.querySelector(".pc-custom-category").value.trim();
+  const amount = container.querySelector(".pc-amount").value.trim();
+  const note = container.querySelector(".pc-note").value.trim();
+
+  const blank = !selected && !amount && !note;
+  let problem = "";
+  if (!selected) {
+    problem = "請選擇分類";
+  } else if (selected === "其他" && !custom) {
+    problem = "請輸入自訂分類名稱";
+  } else if (!/^[0-9]+$/.test(amount) || !(Number(amount) > 0)) {
+    problem = "金額請輸入大於 0 的整數";
+  }
+  const category = selected === "其他" ? custom : selected;
+  return { blank, problem, category, amount, note };
+}
+
+// 把一筆資料填進一組欄位；分類不在選單裡（以前自行輸入的）就選「其他」並填進自訂分類
+function fillPettyCashFields(container, category, amount, note) {
+  const select = container.querySelector(".pc-category");
+  const inList = category && [...select.options].some(option => option.value === category && option.value !== "其他");
+  select.value = inList ? category : "其他";
+  container.querySelector(".pc-custom-category").value = inList ? "" : category;
+  container.querySelector(".pc-custom-category-group").style.display = inList ? "none" : "block";
+  // 舊資料可能有小數：金額欄留空，提示原本的金額，請店長改成整數（不自動四捨五入）
+  const amountInput = container.querySelector(".pc-amount");
+  const amountText = String(amount);
+  const isInteger = /^[0-9]+$/.test(amountText);
+  amountInput.value = isInteger ? amountText : "";
+  amountInput.dataset.lastValid = amountInput.value;
+  if (!isInteger) amountInput.placeholder = `原本 ${amountText}，請改成整數`;
+  container.querySelector(".pc-note").value = note || "";
 }
 
 // 讀出所有區塊；完全沒填的區塊略過，有填一半的回報第幾筆缺什麼
@@ -107,32 +146,15 @@ function collectPettyCashEntries() {
 
   rows.forEach((row, index) => {
     row.classList.remove("pc-row-error");
-    const selected = row.querySelector(".pc-category").value;
-    const custom = row.querySelector(".pc-custom-category").value.trim();
-    const amountText = row.querySelector(".pc-amount").value.trim();
-    const note = row.querySelector(".pc-note").value.trim();
+    const fields = readPettyCashFields(row);
+    if (fields.blank) return;
 
-    const isBlank = !selected && !amountText && !note;
-    if (isBlank) return;
-
-    const label = `第 ${index + 1} 筆`;
-    let category = selected;
-    let problem = "";
-    if (!selected) {
-      problem = "請選擇分類";
-    } else if (selected === "其他" && !custom) {
-      problem = "請輸入自訂分類名稱";
-    } else if (!/^[0-9]+$/.test(amountText) || !(Number(amountText) > 0)) {
-      problem = "金額請輸入大於 0 的整數";
-    }
-    if (selected === "其他") category = custom;
-
-    if (problem) {
+    if (fields.problem) {
       row.classList.add("pc-row-error");
-      problems.push(`${label}：${problem}`);
+      problems.push(`第 ${index + 1} 筆：${fields.problem}`);
       return;
     }
-    entries.push({ row, blockNumber: index + 1, category, amount: amountText, note });
+    entries.push({ row, blockNumber: index + 1, category: fields.category, amount: fields.amount, note: fields.note });
   });
 
   return { entries, problems };
