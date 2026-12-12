@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>知味員工系統</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <link rel="stylesheet" href="css/styles.css?v=20261212-pc-multi">
+  <link rel="stylesheet" href="css/styles.css?v=20261212-pc-int">
 </head>
 <body>
 
@@ -272,8 +272,9 @@
               <option value="冰">冰</option>
               <option value="其他">其他 (自行輸入)</option>
               </select>
-              <input class="pc-amount" type="number" inputmode="decimal" min="0" placeholder="金額" aria-label="金額">
+              <input class="pc-amount" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" placeholder="金額" aria-label="金額（整數）">
             </div>
+            <div class="pc-amount-hint" style="display: none;">金額只能填大於 0 的整數（不可有負號、小數點）</div>
             <div class="pc-custom-category-group form-group" style="display: none;">
               <input class="pc-custom-category" type="text" placeholder="自訂分類名稱" aria-label="自訂分類名稱">
             </div>
@@ -532,7 +533,7 @@
   <script src="js/clock.js?v=20261212-stay-on-page"></script>
   <script src="js/leave.js?v=20261212-overtime-type"></script>
   <script src="js/salary.js?v=20261212-staff"></script>
-  <script src="js/petty-cash.js?v=20261212-pc-multi"></script>
+  <script src="js/petty-cash.js?v=20261212-pc-int"></script>
   <script src="js/role.js?v=20261212-admin"></script>
   <script src="js/sales.js?v=20261212-stay-on-page"></script>
   <script src="js/clean.js?v=20261212-stay-on-page"></script>

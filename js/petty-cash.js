@@ -69,6 +69,36 @@ function applyOwnerDepositOption(select) {
   select.insertBefore(option, select.querySelector('option[value="其他"]'));
 }
 
+// 金額欄只能輸入數字（大於 0 的整數）。
+// 打字或貼上的內容只要有負號、小數點、逗號等非數字，就退回上一個正確的值並提示，
+// 不偷偷刪掉那個字元（不然「12.5」會默默變成 125）。
+// 中文輸入法的全形數字（１２０）轉成半形；輸入法還在選字時不動，等選完再檢查。
+// （欄位是 type="text" + inputmode="numeric"，手機會跳數字鍵盤；type="number" 擋不住負號和小數點）
+function cleanPettyCashAmount(event) {
+  const input = event.target;
+  if (!input.classList || !input.classList.contains("pc-amount")) return;
+  if (event.isComposing) return;
+  const value = input.value.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  if (/^[0-9]*$/.test(value)) {
+    if (value !== input.value) input.value = value;
+    input.dataset.lastValid = value;
+    return;
+  }
+  input.value = input.dataset.lastValid || "";
+  showPettyCashAmountHint(input);
+}
+document.addEventListener("input", cleanPettyCashAmount);
+document.addEventListener("compositionend", cleanPettyCashAmount);
+
+function showPettyCashAmountHint(input) {
+  const row = input.closest(".pc-row");
+  const hint = row && row.querySelector(".pc-amount-hint");
+  if (!hint) return;
+  hint.style.display = "block";
+  clearTimeout(hint._timer);
+  hint._timer = setTimeout(() => { hint.style.display = "none"; }, 2500);
+}
+
 // 讀出所有區塊；完全沒填的區塊略過，有填一半的回報第幾筆缺什麼
 function collectPettyCashEntries() {
   const rows = Array.from(document.querySelectorAll("#pc-rows .pc-row"));
@@ -92,8 +122,8 @@ function collectPettyCashEntries() {
       problem = "請選擇分類";
     } else if (selected === "其他" && !custom) {
       problem = "請輸入自訂分類名稱";
-    } else if (!amountText || !(Number(amountText) > 0)) {
-      problem = "請輸入正確的金額";
+    } else if (!/^[0-9]+$/.test(amountText) || !(Number(amountText) > 0)) {
+      problem = "金額請輸入大於 0 的整數";
     }
     if (selected === "其他") category = custom;
 

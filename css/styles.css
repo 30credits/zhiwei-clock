@@ -143,6 +143,7 @@ body {
   display: flex; align-items: center; justify-content: center;
 }
 .pc-row-delete:active, .pc-row-delete:hover { color: #dc3545; background: #fff5f5; }
+.pc-amount-hint { margin: -2px 0 8px; font-size: 13px; font-weight: 600; color: #dc3545; }
 .pc-row-error .pc-row-fields input, .pc-row-error .pc-row-fields select { border-color: #dc3545; }
 .pc-add-row {
   width: 100%; padding: 12px; margin: 4px 0 8px; font-size: 15px; font-weight: bold;
