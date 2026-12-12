@@ -64,6 +64,7 @@ async function fetchPettyCashReport() {
 function showPettyReportData(result) {
   // 沒有日期清單或總結（舊版後台）、沒有編號（無法修改、刪除）：當作後台還沒更新
   if (!result || !result.date || !Array.isArray(result.dates) || !result.daySummary || !result.monthSummary ||
+      typeof result.currentBalance !== "number" ||
       !Array.isArray(result.items) || !Array.isArray(result.monthItems) || result.items.some(item => !item.id)) {
     return false;
   }
@@ -96,14 +97,15 @@ function renderPettyCashReport() {
   const summary = document.getElementById("pr-summary");
   const items = prData.items;
 
-  // 兩行總結：選的那一天所在的月份、選的那一天
+  // 三行：選的那一天所在的月份、選的那一天、目前（最新一筆之後）的餘額
   summary.innerHTML = [
     ["當月總結", prData.monthSummary],
     ["當日總結", prData.daySummary]
   ].map(([label, sum]) =>
     `<div class="pr-summary-line"><span class="pr-summary-label">${label}：</span>` +
     `共 ${sum.count} 筆，支出 $${prMoney(sum.expense)}，收入 $${prMoney(sum.deposit)}</div>`
-  ).join("");
+  ).join("") +
+    `<div class="pr-summary-line"><span class="pr-summary-label">目前餘額：</span>$${prMoney(prData.currentBalance)}</div>`;
   if (items.length === 0) {
     list.innerHTML = '<div class="records-empty">這一天沒有買菜金紀錄</div>';
     return;
