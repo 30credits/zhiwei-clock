@@ -3,7 +3,6 @@
 let userName = "";
 let userId = "";
 let idToken = "";
-let isErrorModal = false;
 let reloadOnModalClose = false;
 let afterModalClose = null; // 提示視窗按「確定」後要做的事（只執行一次）
 
@@ -126,8 +125,8 @@ function showStaffMenu() {
   document.getElementById("page-subtitle").innerText = "員工專區";
 }
 
+// 提示視窗：按「確定」後留在原本的功能頁（送出成功或失敗都不跳回主選單）
 function showCustomAlert(title, msg, isSuccess, isError = false) {
-  isErrorModal = isError;
   document.getElementById("modal-title").innerText = title;
   document.getElementById("modal-msg").innerText = msg;
   document.getElementById("result-modal").style.display = "flex";
@@ -143,9 +142,6 @@ function closeModal() {
     const action = afterModalClose;
     afterModalClose = null;
     action();
-  }
-  if (!isErrorModal) {
-    showHomeMenu();
   }
 }
 

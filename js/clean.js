@@ -25,6 +25,12 @@ async function submitClean() {
 
   const msg = `清潔紀錄已送出！\n設備：${device}`;
   showCustomAlert("登記成功", msg, true, false);
+
+  // 留在清潔頁：清掉備註；若已展開上次清潔紀錄，順便更新
+  document.getElementById("clean-note").value = "";
+  if (document.getElementById("clean-history-box").style.display !== "none") {
+    fetchLastCleanRecords();
+  }
 }
 
 async function fetchLastCleanRecords() {
