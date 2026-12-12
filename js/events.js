@@ -13,7 +13,7 @@ const CLICK_ACTIONS = {
   checkAnnualLeave, showLeaveReview, reviewItem,
   checkSalary,
   showClockRecords, exportClockRecords,
-  showPettyCashForm, submitPettyCash,
+  showPettyCashForm, submitPettyCash, addPettyCashRow, removePettyCashRow,
   showSalesForm, submitSales,
   showCleanForm, submitClean, fetchLastCleanRecords,
   showRulesView, toggleRule,
@@ -21,7 +21,7 @@ const CLICK_ACTIONS = {
 };
 
 const CHANGE_ACTIONS = {
-  toggleLeaveTimeInputs, checkCustomCategory, fetchSalaryData,
+  toggleLeaveTimeInputs, onPettyCashCategoryChange, fetchSalaryData,
   onSalesDateChange, fetchClockRecords
 };
 

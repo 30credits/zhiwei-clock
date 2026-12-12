@@ -56,14 +56,11 @@ function setSubmitting(active) {
   overlay.style.display = active ? "flex" : "none";
 }
 
-// 送出資料到後台（POST），自動附上登入憑證，並等後台回應。
-// 成功時回傳後台的結果；被拒絕、連線失敗或登入逾時時，顯示原因並回傳 null。
-async function submitToAppsScript(data, failTitle = "送出失敗") {
-  if (isSubmitting) return null;
-  if (!requireFreshLogin()) return null;
+// 送一筆資料到後台（POST），不顯示提示視窗，由呼叫的地方決定怎麼告訴使用者。
+// 回傳 { result } 代表後台接受；{ error } 是失敗原因；
+// uncertain: true 代表連線或回應有問題，資料可能已經存到了。
+async function postToAppsScript(data) {
   data.idToken = idToken;
-
-  setSubmitting(true);
   let result;
   try {
     // 不自訂 Content-Type（預設 text/plain），瀏覽器就不會先送預檢請求，GAS 才收得到；
@@ -72,22 +69,37 @@ async function submitToAppsScript(data, failTitle = "送出失敗") {
     try {
       result = await response.json();
     } catch (parseError) {
-      showCustomAlert(failTitle, "伺服器回應異常，資料可能沒有存到。\n請先確認紀錄，沒有的話再送一次。", false, true);
-      return null;
+      return { error: "伺服器回應異常，資料可能沒有存到。\n請先確認紀錄，沒有的話再送一次。", uncertain: true };
     }
   } catch (networkError) {
-    showCustomAlert(failTitle, "無法連線到伺服器，請檢查網路。\n資料可能沒有存到，請先確認紀錄，沒有的話再送一次。", false, true);
-    return null;
+    return { error: "無法連線到伺服器，請檢查網路。\n資料可能沒有存到，請先確認紀錄，沒有的話再送一次。", uncertain: true };
+  }
+
+  if (!result || result.success === false) {
+    return { error: (result && (result.status || result.error)) || "後台沒有說明原因" };
+  }
+  return { result };
+}
+
+// 送出資料到後台（POST），自動附上登入憑證，並等後台回應。
+// 成功時回傳後台的結果；被拒絕、連線失敗或登入逾時時，顯示原因並回傳 null。
+async function submitToAppsScript(data, failTitle = "送出失敗") {
+  if (isSubmitting) return null;
+  if (!requireFreshLogin()) return null;
+
+  setSubmitting(true);
+  let outcome;
+  try {
+    outcome = await postToAppsScript(data);
   } finally {
     setSubmitting(false);
   }
 
-  if (!result || result.success === false) {
-    const reason = (result && (result.status || result.error)) || "後台沒有說明原因";
-    showCustomAlert(failTitle, reason, false, true);
+  if (outcome.error) {
+    showCustomAlert(failTitle, outcome.error, false, true);
     return null;
   }
-  return result;
+  return outcome.result;
 }
 
 function resetUI() {
