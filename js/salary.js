@@ -46,25 +46,7 @@ function setSalaryStaffList(staffList) {
     return;
   }
 
-  const previous = select.value || userId;
-  select.innerHTML = "";
-
-  const self = document.createElement("option");
-  self.value = userId;
-  self.textContent = `${userName}（本人）`;
-  select.appendChild(self);
-
-  staffList.forEach(function(staff) {
-    if (!staff || !staff.userId || staff.userId === userId) return;
-    const option = document.createElement("option");
-    option.value = staff.userId;
-    option.textContent = staff.name + (staff.enabled ? "" : "（未啟用）");
-    select.appendChild(option);
-  });
-
-  // 清單更新時保留原本選的人（那個人還在清單裡的話）
-  select.value = previous;
-  if (select.value !== previous) select.value = userId;
+  fillStaffSelect(select, staffList); // 見 role.js，清單更新時保留原本選的人
   group.style.display = "block";
 }
 
