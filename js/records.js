@@ -205,9 +205,10 @@ function exportClockRecords() {
 }
 
 // 存檔：手機上用分享選單（可「儲存到檔案」或傳到 LINE 聊天室），電腦上直接下載。
-// LINE 內建瀏覽器多半不能直接下載檔案；連分享也不支援時，改用手機的瀏覽器開啟這一頁再匯出。
+// LINE 內建瀏覽器多半不能直接下載檔案；連分享也不支援時，呼叫 openExternal 改用手機的瀏覽器開啟這一頁再匯出
+// （預設是打卡紀錄；買菜金報告傳自己的，見 petty-report.js）。
 // 注意：分享要在按下按鈕的當下呼叫，前面不能先 await 別的東西，否則瀏覽器會擋下。
-function saveBlobFile(blob, filename) {
+function saveBlobFile(blob, filename, openExternal = openRecordsInExternalBrowser) {
   const inLineApp = !isLocalDev && typeof liff !== "undefined" && liff.isInClient();
   const isMobile = inLineApp || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
@@ -223,7 +224,7 @@ function saveBlobFile(blob, filename) {
   }
 
   if (inLineApp) {
-    openRecordsInExternalBrowser();
+    openExternal();
     return;
   }
 
@@ -253,10 +254,12 @@ function openRecordsInExternalBrowser() {
     false, true);
 }
 
-// 從外部瀏覽器開啟（網址帶 ?open=records）時，登入後直接進打卡紀錄
+// 從外部瀏覽器開啟（網址帶 ?open=records 或 ?open=pettyReport）時，登入後直接進那一頁
 function openStartupView() {
   const params = new URLSearchParams(location.search);
   if (params.get("open") === "records") {
     showClockRecords(params.get("month"), params.get("staff"));
+  } else if (params.get("open") === "pettyReport") {
+    showPettyCashReport(params.get("date"));
   }
 }

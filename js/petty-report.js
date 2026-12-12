@@ -8,11 +8,14 @@ const PR_WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 let prRequestSeq = 0;   // 快速切換日期時，只顯示最後一次查詢的結果
 let prData = null;      // 目前畫面上的報告
 let prEditingId = null; // 正在編輯的那一筆
+let prStartDate = null; // 從外部瀏覽器開啟時要看的日期（網址 ?open=pettyReport&date=…）
 
-function showPettyCashReport() {
+// date：要看哪一天（yyyy-MM-dd），沒帶就是下拉選單目前選的，第一次開啟是今天
+function showPettyCashReport(date) {
   hideAllViews();
   document.getElementById("petty-report-view").style.display = "block";
   document.getElementById("page-subtitle").innerText = "買菜金報告";
+  if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) prStartDate = date;
   fetchPettyCashReport();
 }
 
@@ -26,11 +29,13 @@ function setPettyReportEnabled(enabled) {
 
 async function fetchPettyCashReport() {
   const select = document.getElementById("pr-date-select");
-  const date = select.value;
+  const date = prStartDate || select.value;
+  prStartDate = null;
   const seq = ++prRequestSeq;
   const list = document.getElementById("pr-list");
   prData = null;
   prEditingId = null;
+  updatePettyReportExportButton();
   document.getElementById("pr-summary").innerHTML = "";
   list.innerText = "查詢中...";
 
@@ -48,7 +53,7 @@ async function fetchPettyCashReport() {
     }
     // 沒有日期清單或總結（舊版後台）、沒有編號（無法修改、刪除）：當作後台還沒更新
     if (!result.date || !Array.isArray(result.dates) || !result.daySummary || !result.monthSummary ||
-        !Array.isArray(result.items) || result.items.some(item => !item.id)) {
+        !Array.isArray(result.items) || !Array.isArray(result.monthItems) || result.items.some(item => !item.id)) {
       list.innerText = "後台尚未更新，暫時無法使用買菜金報告。";
       return;
     }
@@ -56,6 +61,7 @@ async function fetchPettyCashReport() {
     prData = result;
     fillPettyReportDates(result.dates, result.date);
     renderPettyCashReport();
+    updatePettyReportExportButton();
   } catch (error) {
     if (seq !== prRequestSeq) return;
     list.innerText = "查詢失敗：" + error.message;
@@ -222,6 +228,72 @@ async function deletePettyReportItem(id) {
 
   showCustomAlert("刪除成功", `${prDayLabel(item.date)} ${item.time}\n${label}`, true, false);
   fetchPettyCashReport();
+}
+
+// ---------- 匯出當月報告（xlsx）
+
+function updatePettyReportExportButton() {
+  const button = document.getElementById("pr-export-btn");
+  if (button) button.disabled = !prData;
+}
+
+// 匯出所選日期那個月的每一筆。資料在查報告時已經一起帶回來（monthItems），
+// 按下按鈕就直接產生檔案、開分享選單，不用再等後台（見 records.js saveBlobFile 的說明）。
+function exportPettyCashMonth() {
+  if (!prData) return;
+
+  const [year, month] = prData.monthSummary.month.split("-");
+  const title = `${year}年${Number(month)}月買菜金報告`;
+  const sum = prData.monthSummary;
+  const blob = buildXlsx({
+    name: title,
+    columns: [
+      { header: "日期", width: 12 },
+      { header: "時間", width: 8 },
+      { header: "經手人", width: 16 },
+      { header: "類型", width: 8 },
+      { header: "分類", width: 16 },
+      { header: "金額", width: 12 },
+      { header: "目前餘額", width: 14 },
+      { header: "備註", width: 30 },
+      { header: "編號", width: 11 }
+    ],
+    rows: prData.monthItems.map(item => [
+      item.date.replace(/-/g, "/"),
+      item.time,
+      item.name,
+      item.type,
+      item.category,
+      item.amount,
+      item.balance === null || item.balance === undefined ? "" : item.balance,
+      item.note,
+      item.id
+    ]).concat([
+      [],
+      // 當月總結：標籤放在「分類」欄，數字對齊「金額」欄
+      ["當月總結", "", "", "", "筆數", sum.count],
+      ["", "", "", "", "支出", sum.expense],
+      ["", "", "", "", "收入", sum.deposit]
+    ])
+  });
+
+  saveBlobFile(blob, `${title}.xlsx`, openPettyReportInExternalBrowser);
+}
+
+// LINE 內建瀏覽器不能下載也不能分享時：用手機的瀏覽器開啟買菜金報告（同一天），再按一次匯出
+function openPettyReportInExternalBrowser() {
+  const params = new URLSearchParams();
+  params.set("open", "pettyReport");
+  params.set("date", prData.date);
+  if (isDevEnv) params.set("env", "dev");
+  const url = location.origin + location.pathname + "?" + params.toString();
+
+  afterModalClose = function() {
+    liff.openWindow({ url: url, external: true });
+  };
+  showCustomAlert("請改用瀏覽器下載",
+    "LINE 內建瀏覽器無法直接下載檔案。\n按「確定」後會用手機的瀏覽器開啟買菜金報告，再按一次「匯出當月報告」即可。",
+    false, true);
 }
 
 // ---------- 小工具
