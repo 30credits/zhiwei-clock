@@ -1,12 +1,15 @@
 // 員工專區「打卡紀錄」：選月份 → 列出當月打卡紀錄 → 可匯出成 xlsx
-// 一般員工只會拿到自己的紀錄；店長、管理員拿到全部員工的（由後台決定，見 Code.gs getClockRecords）。
+// 一般員工只看得到自己的紀錄；店長、管理員多一個「選擇員工」下拉選單，可以看某位員工或全部員工
+// （和薪資查詢一樣，員工清單在開啟頁面時跟著職權一起取得，見 role.js）。權限由後台檢查，見 Code.gs getClockRecords。
 
 const RECORDS_MONTH_COUNT = 12;   // 月份下拉選單列出最近幾個月
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 let recordsRequestSeq = 0;        // 快速切換月份時，只顯示最後一次查詢的結果
 let recordsData = null;           // 目前畫面上的紀錄，匯出時用
+let recordsPendingTarget = null;  // 網址指定要看的員工，等員工清單出來後再選
+const RECORDS_ALL = "ALL";        // 「全部員工」選項，要和後台 Code.gs 的 CLOCK_RECORDS_ALL 一致
 
-function showClockRecords(month) {
+function showClockRecords(month, target) {
   hideAllViews();
   document.getElementById("records-view").style.display = "block";
   document.getElementById("page-subtitle").innerText = "打卡紀錄";
@@ -16,7 +19,47 @@ function showClockRecords(month) {
   if (month && [...select.options].some(option => option.value === month)) {
     select.value = month;
   }
+  if (target) {
+    recordsPendingTarget = target;
+    selectPendingRecordsTarget();
+  }
   fetchClockRecords();
+}
+
+// 店長、管理員的「選擇員工」下拉選單。staffList 為 null 代表沒有權限，選單隱藏、只查本人。
+function setRecordsStaffList(staffList) {
+  const group = document.getElementById("records-staff-group");
+  const select = document.getElementById("records-staff-select");
+  const viewOpen = document.getElementById("records-view").style.display !== "none";
+
+  if (!staffList) {
+    const wasViewingOther = group.style.display !== "none" && select.value && select.value !== userId;
+    group.style.display = "none";
+    select.innerHTML = "";
+    if (wasViewingOther && viewOpen) fetchClockRecords(); // 原本在看別人的紀錄，改回顯示本人
+    return;
+  }
+
+  fillStaffSelect(select, staffList, [{ value: RECORDS_ALL, text: "👥 全部員工" }]);
+  group.style.display = "block";
+  if (selectPendingRecordsTarget() && viewOpen) fetchClockRecords();
+}
+
+// 網址指定的員工出現在選單裡時選起來；有選到回傳 true
+function selectPendingRecordsTarget() {
+  const select = document.getElementById("records-staff-select");
+  if (!recordsPendingTarget || ![...select.options].some(option => option.value === recordsPendingTarget)) return false;
+  select.value = recordsPendingTarget;
+  recordsPendingTarget = null;
+  return true;
+}
+
+// 目前要查誰：選單上選的人（或 ALL），沒有選單的人一律是本人
+function getRecordsTarget() {
+  const group = document.getElementById("records-staff-group");
+  const select = document.getElementById("records-staff-select");
+  if (group.style.display !== "none" && select.value) return select.value;
+  return userId;
 }
 
 function initRecordsMonthOptions() {
@@ -40,6 +83,7 @@ async function fetchClockRecords() {
   if (!month) return;
 
   const seq = ++recordsRequestSeq;
+  const target = getRecordsTarget();
   const list = document.getElementById("records-list");
   recordsData = null;
   updateRecordsExportButton();
@@ -50,7 +94,8 @@ async function fetchClockRecords() {
     const url = gasUrl
       + "?action=clockRecords"
       + "&userId=" + encodeURIComponent(userId)
-      + "&month=" + encodeURIComponent(month);
+      + "&month=" + encodeURIComponent(month)
+      + (target !== userId ? "&targetUserId=" + encodeURIComponent(target) : "");
     const response = await gasFetch(url);
     const result = await response.json();
     if (seq !== recordsRequestSeq) return;
@@ -62,8 +107,17 @@ async function fetchClockRecords() {
       return;
     }
 
-    recordsData = result;
-    renderClockRecords(result);
+    // 確認後台查的是要查的人：舊版後台不認得 targetUserId（也不回傳 target），
+    // 會回本人或全部員工的紀錄，不能當成選的那個人顯示
+    const expectedTarget = target === userId ? "self" : target;
+    const resultTarget = result.target || (result.scope === "self" ? "self" : "");
+    if (resultTarget !== expectedTarget) {
+      list.innerText = "後台尚未更新，暫時無法查詢打卡紀錄。";
+      return;
+    }
+
+    recordsData = Object.assign({}, result, { target: target });
+    renderClockRecords(recordsData);
   } catch (error) {
     if (seq !== recordsRequestSeq) return;
     list.innerText = "查詢失敗：" + error.message;
@@ -72,7 +126,9 @@ async function fetchClockRecords() {
 }
 
 function renderClockRecords(result) {
-  const scopeText = result.scope === "all" ? "全部員工" : "本人";
+  const scopeText = result.scope === "all" ? "全部員工"
+    : result.scope === "staff" ? (result.name || "員工")
+    : "本人";
   document.getElementById("records-summary").innerText = `${scopeText}，共 ${result.records.length} 筆`;
 
   const list = document.getElementById("records-list");
@@ -185,6 +241,7 @@ function openRecordsInExternalBrowser() {
   const params = new URLSearchParams();
   params.set("open", "records");
   params.set("month", recordsData.month);
+  if (recordsData.target !== userId) params.set("staff", recordsData.target);
   if (isDevEnv) params.set("env", "dev");
   const url = location.origin + location.pathname + "?" + params.toString();
 
@@ -200,6 +257,6 @@ function openRecordsInExternalBrowser() {
 function openStartupView() {
   const params = new URLSearchParams(location.search);
   if (params.get("open") === "records") {
-    showClockRecords(params.get("month"));
+    showClockRecords(params.get("month"), params.get("staff"));
   }
 }
