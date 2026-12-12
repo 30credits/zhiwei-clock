@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>知味員工系統</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <link rel="stylesheet" href="css/styles.css?v=20261212-backfill">
+  <link rel="stylesheet" href="css/styles.css?v=20261212-records">
 </head>
 <body>
 
@@ -67,6 +67,9 @@
           <div class="menu-card card-rules" data-click="checkAnnualLeave">
             <div class="icon">🌴</div><div class="title">特休查詢</div>
           </div>
+          <div class="menu-card card-clock" style="grid-column: span 2;" data-click="showClockRecords">
+            <div class="icon">🗓️</div><div class="title">打卡紀錄</div>
+          </div>
           <div id="review-leave-button" class="menu-card card-petty" style="display: none; grid-column: span 2;" data-click="showLeaveReview">
             <div class="icon">🔍</div><div class="title">主管審核</div>
           </div>
@@ -112,6 +115,18 @@
         <h4 style="margin-top:0;">今日門市出勤動態</h4>
         <div id="attendance-list">讀取中...</div>
         <button class="btn-clock btn-gray" style="margin-top: 15px;" data-click="showStaffMenu">返回員工專區</button>
+      </div>
+
+      <!-- 打卡紀錄視圖 -->
+      <div id="records-view" class="sub-card" style="display: none;">
+        <div class="form-group" style="margin-top: 0;">
+          <label for="records-month-select">選擇月份</label>
+          <select id="records-month-select" data-change="fetchClockRecords"></select>
+        </div>
+        <div id="records-summary" class="records-summary"></div>
+        <div id="records-list">查詢中...</div>
+        <button id="records-export-btn" class="btn-clock btn-teal" style="margin-top: 15px;" data-click="exportClockRecords" disabled>📥 匯出此月報表（Excel）</button>
+        <button class="btn-clock btn-gray" data-click="showStaffMenu">返回員工專區</button>
       </div>
 
       <!-- 請假表單 -->
@@ -492,7 +507,7 @@
   </div>
 
   <script src="js/config.js?v=20261211-csp"></script>
-  <script src="js/common.js?v=20261211-csp"></script>
+  <script src="js/common.js?v=20261212-records"></script>
   <script src="js/clock.js?v=20261211-csp"></script>
   <script src="js/leave.js?v=20261211-role"></script>
   <script src="js/salary.js?v=20261211-role"></script>
@@ -500,8 +515,10 @@
   <script src="js/role.js?v=20261211-role"></script>
   <script src="js/sales.js?v=20261212-backfill"></script>
   <script src="js/clean.js?v=20261211-csp"></script>
+  <script src="js/export_xlsx.js?v=20261212-records"></script>
+  <script src="js/records.js?v=20261212-records"></script>
   <script src="js/rules.js?v=20261211-csp"></script>
-  <script src="js/events.js?v=20261212-backfill"></script>
-  <script src="js/main.js?v=20261211-role"></script>
+  <script src="js/events.js?v=20261212-records"></script>
+  <script src="js/main.js?v=20261212-records"></script>
 </body>
 </html>

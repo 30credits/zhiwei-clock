@@ -32,6 +32,7 @@ async function initLiff() {
     initRole(); // 不等它：主管功能在職權確認後才出現（上次記住的會先套用）
     document.getElementById("loading").style.display = "none";
     document.getElementById("main-content").style.display = "block";
+    openStartupView(); // 網址指定要開哪一頁時（例如從 LINE 改用瀏覽器開啟打卡紀錄）
 
   } catch (error) {
     setLoading("LIFF 初始化失敗：\n" + error.message);

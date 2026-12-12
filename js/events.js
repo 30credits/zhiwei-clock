@@ -12,6 +12,7 @@ const CLICK_ACTIONS = {
   showLeaveForm, submitLeave, showOvertimeForm, submitOvertime,
   checkAnnualLeave, showLeaveReview, reviewItem,
   checkSalary,
+  showClockRecords, exportClockRecords,
   showPettyCashForm, submitPettyCash,
   showSalesForm, submitSales,
   showCleanForm, submitClean, fetchLastCleanRecords,
@@ -21,7 +22,7 @@ const CLICK_ACTIONS = {
 
 const CHANGE_ACTIONS = {
   toggleLeaveTimeInputs, checkCustomCategory, fetchSalaryData,
-  onSalesDateChange
+  onSalesDateChange, fetchClockRecords
 };
 
 function runDataAction(actions, element, actionName) {
