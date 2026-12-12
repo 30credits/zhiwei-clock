@@ -181,6 +181,7 @@ async function submitPettyReportEdit(id) {
   const item = findPettyReportItem(id);
   const editor = document.getElementById("pr-edit-" + id);
   if (!item || !editor) return;
+  await closeKeyboard(); // 數字鍵盤會擋住提示和確認視窗
 
   const fields = readPettyCashFields(editor);
   if (fields.problem) {
@@ -217,6 +218,7 @@ async function submitPettyReportEdit(id) {
 async function deletePettyReportItem(id) {
   const item = findPettyReportItem(id);
   if (!item) return;
+  await closeKeyboard();
 
   const label = `${item.category} $${prMoney(item.amount)}${item.note ? "（" + item.note + "）" : ""}`;
   if (!confirm(`確定要刪除這筆資料嗎？\n\n${prDayLabel(item.date)} ${item.time} ${item.name}\n${label}\n\n刪除後無法復原。`)) {
@@ -297,6 +299,14 @@ function openPettyReportInExternalBrowser() {
 }
 
 // ---------- 小工具
+
+// 手機上輸入框還在聚焦時，鍵盤會蓋住確認視窗：先取消聚焦，等鍵盤收起的動畫跑完再繼續
+async function closeKeyboard() {
+  const el = document.activeElement;
+  if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+  el.blur();
+  await new Promise(resolve => setTimeout(resolve, 350));
+}
 
 function prMoney(value) {
   return Number(value).toLocaleString();
