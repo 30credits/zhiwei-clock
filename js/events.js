@@ -14,6 +14,7 @@ const CLICK_ACTIONS = {
   checkSalary,
   showClockRecords, exportClockRecords,
   showPettyCashForm, submitPettyCash, addPettyCashRow, removePettyCashRow,
+  showPettyCashReport, editPettyReportItem, cancelPettyReportEdit, submitPettyReportEdit, deletePettyReportItem,
   showSalesForm, submitSales,
   showCleanForm, submitClean, fetchLastCleanRecords,
   showRulesView, toggleRule,
@@ -22,7 +23,7 @@ const CLICK_ACTIONS = {
 
 const CHANGE_ACTIONS = {
   toggleLeaveTimeInputs, onPettyCashCategoryChange, fetchSalaryData,
-  onSalesDateChange, fetchClockRecords
+  onSalesDateChange, fetchClockRecords, fetchPettyCashReport
 };
 
 function runDataAction(actions, element, actionName) {
