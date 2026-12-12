@@ -51,21 +51,28 @@ async function fetchPettyCashReport() {
         : "查詢失敗：" + (result.status || "後台沒有說明原因");
       return;
     }
-    // 沒有日期清單或總結（舊版後台）、沒有編號（無法修改、刪除）：當作後台還沒更新
-    if (!result.date || !Array.isArray(result.dates) || !result.daySummary || !result.monthSummary ||
-        !Array.isArray(result.items) || !Array.isArray(result.monthItems) || result.items.some(item => !item.id)) {
+    if (!showPettyReportData(result)) {
       list.innerText = "後台尚未更新，暫時無法使用買菜金報告。";
-      return;
     }
-
-    prData = result;
-    fillPettyReportDates(result.dates, result.date);
-    renderPettyCashReport();
-    updatePettyReportExportButton();
   } catch (error) {
     if (seq !== prRequestSeq) return;
     list.innerText = "查詢失敗：" + error.message;
   }
+}
+
+// 顯示一份報告（查詢的結果，或修改、刪除時後台一起帶回來的）。格式不對回傳 false
+function showPettyReportData(result) {
+  // 沒有日期清單或總結（舊版後台）、沒有編號（無法修改、刪除）：當作後台還沒更新
+  if (!result || !result.date || !Array.isArray(result.dates) || !result.daySummary || !result.monthSummary ||
+      !Array.isArray(result.items) || !Array.isArray(result.monthItems) || result.items.some(item => !item.id)) {
+    return false;
+  }
+  prData = result;
+  prEditingId = null;
+  fillPettyReportDates(result.dates, result.date);
+  renderPettyCashReport();
+  updatePettyReportExportButton();
+  return true;
 }
 
 // 日期下拉選單：後台回傳有資料的日期（含今天，新的在前），顯示成「2026/12/12 (六)」
@@ -133,6 +140,11 @@ function findPettyReportItem(id) {
 // ---------- 編輯
 
 function editPettyReportItem(id) {
+  openPettyReportEditor(id, null, true);
+}
+
+// values：要填進欄位的內容（沒帶就是這筆原本的）；送出時被別人改過，重開時帶回使用者剛填的
+function openPettyReportEditor(id, values, focus) {
   const item = findPettyReportItem(id);
   if (!item) return;
   if (prEditingId) cancelPettyReportEdit(); // 一次只編輯一筆
@@ -150,7 +162,8 @@ function editPettyReportItem(id) {
   const select = editor.querySelector(".pc-category");
   select.dataset.arg = editId; // 選「其他」時顯示自訂分類（onPettyCashCategoryChange）
   applyOwnerDepositOption(select);
-  fillPettyCashFields(editor, item.category, item.amount, item.note);
+  const fill = values || item;
+  fillPettyCashFields(editor, fill.category, fill.amount, fill.note);
 
   const actions = document.createElement("div");
   actions.className = "pr-edit-actions";
@@ -161,7 +174,7 @@ function editPettyReportItem(id) {
 
   row.replaceWith(editor);
   prEditingId = id;
-  editor.querySelector(".pc-amount").focus();
+  if (focus) editor.querySelector(".pc-amount").focus();
 }
 
 function cancelPettyReportEdit() {
@@ -199,18 +212,24 @@ async function submitPettyReportEdit(id) {
     return;
   }
 
-  const result = await submitToAppsScript({
+  const outcome = await sendPettyReportChange({
     action: "pettyCashEdit",
-    userId: userId,
     id: id,
     category: fields.category,
     amount: fields.amount,
     note: fields.note
-  }, "修改失敗");
-  if (!result) return;
+  }, item);
+  if (!outcome) return;
 
+  if (outcome.error) {
+    showCustomAlert("修改失敗", outcome.error, false, true);
+    // 被別人改過：畫面已換成最新內容，把剛填的重新打開，確認後可以直接再送一次
+    if (outcome.conflict) {
+      openPettyReportEditor(id, { category: fields.category, amount: fields.amount, note: fields.note }, false);
+    }
+    return;
+  }
   showCustomAlert("修改成功", `${prDayLabel(item.date)} ${item.time}\n${after}`, true, false);
-  fetchPettyCashReport(); // 重新讀取，金額合計和其他人的變動都會更新
 }
 
 // ---------- 刪除
@@ -225,11 +244,47 @@ async function deletePettyReportItem(id) {
     return;
   }
 
-  const result = await submitToAppsScript({ action: "pettyCashDelete", userId: userId, id: id }, "刪除失敗");
-  if (!result) return;
-
+  const outcome = await sendPettyReportChange({ action: "pettyCashDelete", id: id }, item);
+  if (!outcome) return;
+  if (outcome.error) {
+    showCustomAlert("刪除失敗", outcome.error, false, true);
+    return;
+  }
   showCustomAlert("刪除成功", `${prDayLabel(item.date)} ${item.time}\n${label}`, true, false);
-  fetchPettyCashReport();
+}
+
+// 送出修改或刪除。一起帶：
+// - date：正在看的日期，後台完成後直接回傳那一天最新的報告，不用再查一次
+// - expected：畫面上看到的這筆內容，後台發現有人剛改過就擋下（conflict），並回傳最新報告
+// 回傳 null（正在送出或需要重新登入）或 { error?, conflict? }；畫面會換成最新報告。
+async function sendPettyReportChange(data, item) {
+  if (isSubmitting) return null;
+  if (!requireFreshLogin()) return null;
+
+  const seq = prRequestSeq; // 送出期間換了日期，就不用這份報告蓋掉
+  data.userId = userId;
+  data.date = prData.date;
+  data.expected = { category: item.category, amount: item.amount, note: item.note };
+
+  setSubmitting(true);
+  let outcome;
+  try {
+    outcome = await postToAppsScript(data);
+  } finally {
+    setSubmitting(false);
+  }
+
+  const body = outcome.result || outcome.failed;
+  const report = body && body.report;
+  if (seq === prRequestSeq) {
+    if (report && showPettyReportData(report)) {
+      prRequestSeq++; // 之前還在查詢中的結果比較舊，不要再顯示
+    } else if (outcome.result || outcome.uncertain || (body && /找不到/.test(body.status || ""))) {
+      // 舊版後台沒有帶報告，或不確定有沒有存到：重新查詢
+      fetchPettyCashReport();
+    }
+  }
+  return { error: outcome.error, conflict: !!(body && body.conflict) };
 }
 
 // ---------- 匯出當月報告（xlsx）
