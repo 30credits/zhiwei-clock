@@ -95,6 +95,10 @@ async function submitMissedClock() {
   if (!result) return;
 
   showCustomAlert("申請已送出", "補卡申請已送出，待主管審核！", true, false);
+
+  // 留在補卡頁：清掉時間和原因，避免不小心重複送出同一筆
+  document.getElementById("mc-time").value = "";
+  document.getElementById("mc-reason").value = "";
 }
 
 async function showTodayAttendance() {

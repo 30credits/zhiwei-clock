@@ -88,6 +88,10 @@ async function submitPettyCash() {
       : "";
 
     showCustomAlert("記帳成功", `${actionText}項目：${category}\n金額：$${Number(amount).toLocaleString()} 元${balanceMsg}`, true, false);
+
+    // 留在記帳頁：清掉金額和備註（分類保留，方便連續記同類），避免重複送出同一筆
+    document.getElementById("pc-amount").value = "";
+    document.getElementById("pc-note").value = "";
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;

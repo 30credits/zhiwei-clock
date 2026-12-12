@@ -181,6 +181,11 @@ async function submitSales() {
 
     const msg = "每日銷售紀錄已送出！\n" + summaryList.join("\n");
     showCustomAlert("登記成功", msg, true, false);
+
+    // 留在銷售頁：清掉剛填的數字（日期保留），並更新上方的當日紀錄
+    ["sales-soup", "sales-rice", "sales-remain-soup", "sales-remain-rice", "sales-expense", "sales-note"]
+      .forEach(id => { document.getElementById(id).value = ""; });
+    fetchSalesSummary();
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
