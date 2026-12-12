@@ -5,6 +5,7 @@ let userId = "";
 let idToken = "";
 let isErrorModal = false;
 let reloadOnModalClose = false;
+let afterModalClose = null; // 提示視窗按「確定」後要做的事（只執行一次）
 
 // 登入憑證（LINE ID token）：每個送到後台的請求都會附上，後台用它向 LINE 驗證身分。
 // 憑證過期時要求重新載入頁面，LIFF 會重新取得新的憑證。
@@ -110,6 +111,7 @@ function hideAllViews() {
   document.getElementById("sales-form").style.display = "none";
   document.getElementById("clean-form").style.display = "none";
   document.getElementById("rules-view").style.display = "none";
+  document.getElementById("records-view").style.display = "none";
 }
 
 function showHomeMenu() {
@@ -136,6 +138,11 @@ function closeModal() {
   if (reloadOnModalClose) {
     location.reload();
     return;
+  }
+  if (afterModalClose) {
+    const action = afterModalClose;
+    afterModalClose = null;
+    action();
   }
   if (!isErrorModal) {
     showHomeMenu();

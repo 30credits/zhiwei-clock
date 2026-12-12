@@ -145,3 +145,21 @@ body {
 }
 
 #loading { text-align: center; margin-top: 40px; color: #6c757d; }
+
+/* 打卡紀錄 */
+.records-summary { text-align: left; font-size: 13px; color: #6c757d; margin: 4px 0 8px; }
+.records-empty { padding: 20px 0; color: #6c757d; }
+.records-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+.records-table th { background: #f1f3f5; color: #495057; font-size: 13px; padding: 8px 6px; position: sticky; top: 0; }
+.records-table td { padding: 8px 6px; border-bottom: 1px solid #e9ecef; vertical-align: middle; word-break: break-all; }
+.records-when { white-space: nowrap; }
+.records-date { font-weight: 600; color: #343a40; }
+.records-time { font-size: 13px; color: #6c757d; }
+.records-type-on { color: #198754; font-weight: 600; white-space: nowrap; }
+.records-type-off { color: #dc3545; font-weight: 600; white-space: nowrap; }
+.records-status { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; line-height: 1.5; }
+.records-status.is-ok { background: #d1e7dd; color: #0f5132; }
+.records-status.is-approved { background: #cfe2ff; color: #084298; }
+.records-status.is-muted { background: #e9ecef; color: #6c757d; }
+.records-status.is-warn { background: #fff3cd; color: #997404; }
+.btn-clock:disabled { opacity: 0.5; cursor: not-allowed; }
