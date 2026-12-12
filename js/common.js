@@ -76,7 +76,8 @@ async function postToAppsScript(data) {
   }
 
   if (!result || result.success === false) {
-    return { error: (result && (result.status || result.error)) || "後台沒有說明原因" };
+    // failed：後台的完整回應，失敗時也可能附帶資料（例如買菜金報告的最新內容）
+    return { error: (result && (result.status || result.error)) || "後台沒有說明原因", failed: result || null };
   }
   return { result };
 }
