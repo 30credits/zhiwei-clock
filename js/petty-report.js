@@ -31,7 +31,7 @@ async function fetchPettyCashReport() {
   const list = document.getElementById("pr-list");
   prData = null;
   prEditingId = null;
-  document.getElementById("pr-summary").innerText = "";
+  document.getElementById("pr-summary").innerHTML = "";
   list.innerText = "查詢中...";
 
   try {
@@ -46,8 +46,9 @@ async function fetchPettyCashReport() {
         : "查詢失敗：" + (result.status || "後台沒有說明原因");
       return;
     }
-    // 沒有日期清單（舊版依月份查詢的後台）或沒有編號（無法修改、刪除）：當作後台還沒更新
-    if (!result.date || !Array.isArray(result.dates) || !Array.isArray(result.items) || result.items.some(item => !item.id)) {
+    // 沒有日期清單或總結（舊版後台）、沒有編號（無法修改、刪除）：當作後台還沒更新
+    if (!result.date || !Array.isArray(result.dates) || !result.daySummary || !result.monthSummary ||
+        !Array.isArray(result.items) || result.items.some(item => !item.id)) {
       list.innerText = "後台尚未更新，暫時無法使用買菜金報告。";
       return;
     }
@@ -82,7 +83,14 @@ function renderPettyCashReport() {
   const summary = document.getElementById("pr-summary");
   const items = prData.items;
 
-  summary.innerText = `共 ${items.length} 筆｜支出 $${prMoney(prData.totalExpense)}｜入金 $${prMoney(prData.totalDeposit)}`;
+  // 兩行總結：選的那一天所在的月份、選的那一天
+  summary.innerHTML = [
+    ["當月總結", prData.monthSummary],
+    ["當日總結", prData.daySummary]
+  ].map(([label, sum]) =>
+    `<div class="pr-summary-line"><span class="pr-summary-label">${label}：</span>` +
+    `共 ${sum.count} 筆，支出 $${prMoney(sum.expense)}，收入 $${prMoney(sum.deposit)}</div>`
+  ).join("");
   if (items.length === 0) {
     list.innerHTML = '<div class="records-empty">這一天沒有買菜金紀錄</div>';
     return;

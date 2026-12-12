@@ -151,6 +151,10 @@ body {
 }
 
 /* 買菜金報告：選一天，每筆一列「分類｜金額｜備註｜編輯 刪除」 */
+.pr-summary { text-align: left; font-size: 14px; color: #343a40; background: #fff8f0; border: 1px solid #ffd8a8; border-radius: 10px; padding: 8px 10px; margin: 4px 0 10px; }
+.pr-summary:empty { display: none; }
+.pr-summary-line { line-height: 1.7; }
+.pr-summary-label { font-weight: 700; }
 .pr-head, .pr-item { display: grid; grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr) 72px; gap: 6px; align-items: center; text-align: left; }
 .pr-head { font-size: 13px; font-weight: 600; color: #495057; background: #f1f3f5; padding: 8px 6px; border-radius: 8px; margin-bottom: 2px; }
 .pr-item { padding: 8px 6px; border-bottom: 1px solid #e9ecef; font-size: 14px; }
