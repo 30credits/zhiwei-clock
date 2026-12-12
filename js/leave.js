@@ -66,6 +66,7 @@ function showOvertimeForm() {
 
 async function submitOvertime() {
   const overtimeDate = document.getElementById("overtime-date").value;
+  const overtimeType = document.getElementById("overtime-type").value || "平日";
   const startTime = document.getElementById("overtime-start-time").value;
   const endTime = document.getElementById("overtime-end-time").value;
   const reason = document.getElementById("overtime-reason").value.trim();
@@ -80,6 +81,7 @@ async function submitOvertime() {
     name: userName,
     userId: userId,
     overtimeDate: overtimeDate,
+    overtimeType: overtimeType,
     startTime: startTime,
     endTime: endTime,
     reason: reason
@@ -89,6 +91,7 @@ async function submitOvertime() {
   showCustomAlert("申請已送出", "加班申請已送出，狀態：待審核", true, false);
 
   document.getElementById("overtime-date").value = "";
+  document.getElementById("overtime-type").value = "平日";
   document.getElementById("overtime-start-time").value = "";
   document.getElementById("overtime-end-time").value = "";
   document.getElementById("overtime-reason").value = "";
