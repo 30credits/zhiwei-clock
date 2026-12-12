@@ -155,8 +155,8 @@ function editPettyReportItem(id) {
   const actions = document.createElement("div");
   actions.className = "pr-edit-actions";
   actions.innerHTML = `
-    <button type="button" class="btn-clock btn-blue" data-click="submitPettyReportEdit" data-arg="${escapeHtml(id)}">送出</button>
-    <button type="button" class="btn-clock btn-gray" data-click="cancelPettyReportEdit">取消</button>`;
+    <button type="button" class="btn-clock btn-gray" data-click="cancelPettyReportEdit">取消</button>
+    <button type="button" class="btn-clock btn-blue" data-click="submitPettyReportEdit" data-arg="${escapeHtml(id)}">送出</button>`;
   editor.appendChild(actions);
 
   row.replaceWith(editor);
