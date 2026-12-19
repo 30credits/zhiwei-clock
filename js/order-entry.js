@@ -179,7 +179,6 @@ async function submitOrderRecords() {
   if (!result) return; // 失敗原因已經顯示，輸入的數字保留
 
   clearOrderEntries();
-  const report = result.report;
-  if (isOrderRecordsData(report)) fillOrderDateSelect(select, report.dates, date);
+  if (Array.isArray(result.dates)) fillOrderDateSelect(select, result.dates, date);
   showCustomAlert("送出成功", `${prDayLabel(date)}\n${lines}`, true, false);
 }
