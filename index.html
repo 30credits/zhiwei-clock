@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>知味員工系統</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <link rel="stylesheet" href="css/styles.css?v=20261219-orders-amount">
+  <link rel="stylesheet" href="css/styles.css?v=20261219-order-entry-v2">
 </head>
 <body>
 
@@ -281,7 +281,7 @@
         <button class="btn-clock btn-gray" style="margin-top: 15px;" data-click="showHomeMenu">返回首頁</button>
       </div>
 
-      <!-- 點單紀錄視圖（店長）：選日期，輸入每個品項的數量後送出（見 order-entry.js） -->
+      <!-- 點單紀錄視圖（店長）：選日期、訂單類型，輸入每個品項的數量後送出一張訂單（見 order-entry.js） -->
       <div id="order-entry-view" class="sub-card" style="display: none;">
         <div id="oe-status" class="records-empty">讀取中...</div>
         <div id="oe-form" style="display: none;">
@@ -289,8 +289,13 @@
             <label for="oe-date-select">選擇日期</label>
             <select id="oe-date-select"></select>
           </div>
-          <div class="or-entry-hint">點品項名稱 +1、按「−」減 1，也可以直接輸入數字。送出後加到上面選的日期。</div>
+          <div class="form-group">
+            <label>訂單類型</label>
+            <div id="oe-types" class="or-types"></div>
+          </div>
+          <div class="or-entry-hint">點品項名稱 +1、按「−」減 1，也可以直接輸入數字；時價品項要填單價。一次送出就是一張訂單。</div>
           <div id="oe-rows"></div>
+          <div class="or-entry-total"><span>合計</span><span id="oe-total">$0</span></div>
           <button id="oe-submit" class="btn-clock btn-blue" data-click="submitOrderRecords">送出紀錄</button>
         </div>
         <button class="btn-clock btn-gray" data-click="showHomeMenu">返回首頁</button>
@@ -583,21 +588,21 @@
   </div>
 
   <script src="js/config.js?v=20261211-csp"></script>
-  <script src="js/common.js?v=20261219-orders-amount"></script>
+  <script src="js/common.js?v=20261219-order-entry-v2"></script>
   <script src="js/clock.js?v=20261212-stay-on-page"></script>
   <script src="js/leave.js?v=20261212-overtime-type"></script>
   <script src="js/salary.js?v=20261212-staff"></script>
   <script src="js/petty-cash.js?v=20261212-pc-report"></script>
   <script src="js/petty-report.js?v=20261212-pc-balance"></script>
-  <script src="js/order-stats.js?v=20261219-orders-amount"></script>
-  <script src="js/order-entry.js?v=20261219-orders-amount"></script>
-  <script src="js/role.js?v=20261219-orders-amount"></script>
+  <script src="js/order-stats.js?v=20261219-order-entry-v2"></script>
+  <script src="js/order-entry.js?v=20261219-order-entry-v2"></script>
+  <script src="js/role.js?v=20261219-order-entry-v2"></script>
   <script src="js/sales.js?v=20261212-stay-on-page"></script>
   <script src="js/clean.js?v=20261212-stay-on-page"></script>
   <script src="js/export_xlsx.js?v=20261212-records"></script>
   <script src="js/records.js?v=20261212-pc-export"></script>
   <script src="js/rules.js?v=20261211-csp"></script>
-  <script src="js/events.js?v=20261219-orders-amount"></script>
+  <script src="js/events.js?v=20261219-order-entry-v2"></script>
   <script src="js/main.js?v=20261212-records"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ const CLICK_ACTIONS = {
   showPettyCashForm, submitPettyCash, addPettyCashRow, removePettyCashRow,
   showPettyCashReport, editPettyReportItem, cancelPettyReportEdit, submitPettyReportEdit, deletePettyReportItem,
   exportPettyCashMonth,
-  showOrderStats, showOrderEntry, incOrderQty, decOrderQty, submitOrderRecords,
+  showOrderStats, showOrderEntry, incOrderQty, decOrderQty, selectOrderType, submitOrderRecords,
   showSalesForm, submitSales,
   showCleanForm, submitClean, fetchLastCleanRecords,
   showRulesView, toggleRule,

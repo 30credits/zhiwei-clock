@@ -1,6 +1,6 @@
 // 點單統計：所有人都看得到。上方選日期（有資料的日期和今天，只到今天），下面列出那一天每個品項的
-// 數量和金額（「點單詳細紀錄」依 item_name 加總），最後一列是該日總金額；
-// 表格下面是外送／外帶／內用／自取各幾單（「點單紀錄」的 type），和總便當數（item_id 6～23）、總羹數（item_id 1～3）。
+// 數量和金額（「點單詳細紀錄」依 item_name 加總），接著總便當數（item_id 6～23、36）、總羹數（item_id 1～4）的
+// 數量和金額，最後一列是該日總金額；表格下面是外送／外帶／內用／自取各幾單（「點單紀錄」的 type）。
 // 店長輸入數量在另一個功能「點單紀錄」（order-entry.js）。計算都在後台（orders.gs），這裡只負責畫面。
 
 let osRequestSeq = 0;  // 快速切換日期時，只顯示最後一次查詢的結果
@@ -48,11 +48,10 @@ function renderOrderStats(data) {
 
   list.innerHTML =
     data.items.map(item => row(item.name, num(item.count), "$" + num(item.amount))).join("") +
+    data.summaries.map(s => row(s.name, num(s.count), "$" + num(s.amount), "is-summary")).join("") +
     row("該日總金額", "", "$" + num(data.totalAmount), "is-customers") +
     '<div class="or-sum">' +
     data.orderTypes.map(type => line(type.label, num(type.count) + " 單")).join("") +
-    line("總便當數", num(data.bentoTotal) + " 個") +
-    line("總羹數", num(data.soupTotal) + " 碗") +
     "</div>";
 }
 
@@ -77,8 +76,7 @@ async function fetchOrderRecordsData(date) {
 
 function isOrderRecordsData(result) {
   return !!(result && result.date && Array.isArray(result.dates) && Array.isArray(result.items) &&
-    typeof result.totalAmount === "number" && Array.isArray(result.orderTypes) &&
-    typeof result.bentoTotal === "number" && typeof result.soupTotal === "number");
+    typeof result.totalAmount === "number" && Array.isArray(result.orderTypes) && Array.isArray(result.summaries));
 }
 
 // 日期下拉選單：後台回傳的日期（含今天，新的在前），顯示成「2026/12/19 (六)」
