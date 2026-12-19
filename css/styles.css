@@ -251,9 +251,7 @@ body {
 .or-item.is-customers { background: #fff0f6; font-weight: 700; border-bottom-color: #fcc2d7; }
 .or-item.is-summary { background: #f8f9fa; font-weight: 700; }
 .or-item.is-customers .or-name, .or-item.is-summary .or-name { font-weight: 700; }
-.or-entry { margin-top: 18px; padding-top: 14px; border-top: 2px dashed #dee2e6; text-align: left; }
-.or-entry-title { font-size: 16px; font-weight: 700; color: #343a40; }
-.or-entry-hint { font-size: 13px; color: #6c757d; margin: 4px 0 10px; }
+.or-entry-hint { font-size: 13px; color: #6c757d; margin: 0 0 10px; text-align: left; }
 .or-entry-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px 48px; gap: 6px; margin-bottom: 6px; }
 .or-item-btn {
   min-width: 0; padding: 10px; border: 1px solid #a5d8ff; border-radius: 8px; background: #e7f5ff;
@@ -272,4 +270,4 @@ body {
   font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation;
 }
 .or-minus-btn:active { background: #e9ecef; }
-#or-submit { margin-top: 10px; }
+#oe-submit { margin-top: 10px; }

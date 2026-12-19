@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>知味員工系統</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <link rel="stylesheet" href="css/styles.css?v=20261219-orders">
+  <link rel="stylesheet" href="css/styles.css?v=20261219-orders-split">
 </head>
 <body>
 
@@ -44,11 +44,14 @@
         <div class="menu-card card-rules" data-click="showRulesView">
           <div class="icon">📖</div><div class="title">工作守則</div>
         </div>
-        <!-- 所有人都看得到；店長看得到買菜金報告時兩個並排，否則點單紀錄佔滿一排（見 role.js applyRole） -->
-        <div id="orders-menu-button" class="menu-card card-orders" style="grid-column: span 2;" data-click="showOrderRecords">
+        <!-- 點單統計所有人都看得到；點單紀錄、買菜金報告只有店長看得到。
+             最後一排只剩一個時佔滿一排（見 role.js layoutHomeExtraCards） -->
+        <div id="order-stats-button" class="menu-card card-orders" style="grid-column: span 2;" data-click="showOrderStats">
+          <div class="icon">📈</div><div class="title">點單統計</div>
+        </div>
+        <div id="order-entry-button" class="menu-card card-orders" style="display: none;" data-click="showOrderEntry">
           <div class="icon">🧾</div><div class="title">點單紀錄</div>
         </div>
-        <!-- 只有店長看得到（見 role.js applyRole） -->
         <div id="petty-report-button" class="menu-card card-petty" style="display: none;" data-click="showPettyCashReport">
           <div class="icon">📒</div><div class="title">買菜金報告</div>
         </div>
@@ -267,22 +270,30 @@
         <button class="btn-clock btn-gray" style="margin-top: 15px;" data-click="showHomeMenu">返回首頁</button>
       </div>
 
-      <!-- 點單紀錄視圖：所有人看某一天每個品項的數量；店長另外有輸入區（見 orders.js） -->
-      <div id="orders-view" class="sub-card" style="display: none;">
+      <!-- 點單統計視圖（所有人）：選日期，看那一天每個品項的數量（見 order-stats.js） -->
+      <div id="order-stats-view" class="sub-card" style="display: none;">
         <div class="form-group" style="margin-top: 0;">
-          <label for="or-date-select">選擇日期</label>
-          <select id="or-date-select" data-change="fetchOrderRecords"></select>
+          <label for="os-date-select">選擇日期</label>
+          <select id="os-date-select" data-change="fetchOrderStats"></select>
         </div>
         <div class="or-head"><span>品項</span><span>數量</span></div>
-        <div id="or-list">查詢中...</div>
-        <!-- 只有店長看得到（後台回傳 canEdit 才顯示） -->
-        <div id="or-entry" class="or-entry" style="display: none;">
-          <div class="or-entry-title">新增點單紀錄</div>
-          <div class="or-entry-hint">點品項名稱 +1、按「−」減 1，也可以直接輸入數字。送出後加到上方選的日期。</div>
-          <div id="or-entry-rows"></div>
-          <button id="or-submit" class="btn-clock btn-blue" data-click="submitOrderRecords">送出紀錄</button>
-        </div>
+        <div id="os-list">查詢中...</div>
         <button class="btn-clock btn-gray" style="margin-top: 15px;" data-click="showHomeMenu">返回首頁</button>
+      </div>
+
+      <!-- 點單紀錄視圖（店長）：選日期，輸入每個品項的數量後送出（見 order-entry.js） -->
+      <div id="order-entry-view" class="sub-card" style="display: none;">
+        <div id="oe-status" class="records-empty">讀取中...</div>
+        <div id="oe-form" style="display: none;">
+          <div class="form-group" style="margin-top: 0;">
+            <label for="oe-date-select">選擇日期</label>
+            <select id="oe-date-select"></select>
+          </div>
+          <div class="or-entry-hint">點品項名稱 +1、按「−」減 1，也可以直接輸入數字。送出後加到上面選的日期。</div>
+          <div id="oe-rows"></div>
+          <button id="oe-submit" class="btn-clock btn-blue" data-click="submitOrderRecords">送出紀錄</button>
+        </div>
+        <button class="btn-clock btn-gray" data-click="showHomeMenu">返回首頁</button>
       </div>
 
       <!-- 買菜金的一個輸入區塊（由 petty-cash.js 複製使用；買菜金報告的編輯欄也用同一組欄位） -->
@@ -572,20 +583,21 @@
   </div>
 
   <script src="js/config.js?v=20261211-csp"></script>
-  <script src="js/common.js?v=20261219-orders"></script>
+  <script src="js/common.js?v=20261219-orders-split"></script>
   <script src="js/clock.js?v=20261212-stay-on-page"></script>
   <script src="js/leave.js?v=20261212-overtime-type"></script>
   <script src="js/salary.js?v=20261212-staff"></script>
   <script src="js/petty-cash.js?v=20261212-pc-report"></script>
   <script src="js/petty-report.js?v=20261212-pc-balance"></script>
-  <script src="js/orders.js?v=20261219-orders"></script>
-  <script src="js/role.js?v=20261219-orders"></script>
+  <script src="js/order-stats.js?v=20261219-orders-split"></script>
+  <script src="js/order-entry.js?v=20261219-orders-split"></script>
+  <script src="js/role.js?v=20261219-orders-split"></script>
   <script src="js/sales.js?v=20261212-stay-on-page"></script>
   <script src="js/clean.js?v=20261212-stay-on-page"></script>
   <script src="js/export_xlsx.js?v=20261212-records"></script>
   <script src="js/records.js?v=20261212-pc-export"></script>
   <script src="js/rules.js?v=20261211-csp"></script>
-  <script src="js/events.js?v=20261219-orders"></script>
+  <script src="js/events.js?v=20261219-orders-split"></script>
   <script src="js/main.js?v=20261212-records"></script>
 </body>
 </html>
