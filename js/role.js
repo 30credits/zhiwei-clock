@@ -57,6 +57,9 @@ function applyRole(role) {
   setSalaryStaffList(role.canViewAllSalary ? role.staff : null);          // 只有店長
   setRecordsStaffList(role.canViewAllClockRecords ? role.staff : null);   // 店長、管理員
   setPettyReportEnabled(role.canManagePettyCash);                         // 只有店長
+  // 首頁：買菜金報告和點單紀錄同一排；看不到買菜金報告的人，點單紀錄佔滿一排
+  const ordersButton = document.getElementById("orders-menu-button");
+  if (ordersButton) ordersButton.style.gridColumn = role.canManagePettyCash ? "" : "span 2";
 }
 
 // 店長用的「選擇員工」下拉選單：本人排第一，接著 extraOptions（例如「全部員工」），再來是其他員工。

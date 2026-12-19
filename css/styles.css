@@ -73,6 +73,7 @@ body {
 .card-clean { border-top: 5px solid #0dcaf0; }
 .card-rules { border-top: 5px solid #6c757d; }
 .card-sub { border-top: 5px solid #6f42c1; }
+.card-orders { border-top: 5px solid #e64980; }
 
 .sub-card {
   background: #ffffff;
@@ -239,3 +240,36 @@ body {
 .records-status.is-muted { background: #e9ecef; color: #6c757d; }
 .records-status.is-warn { background: #fff3cd; color: #997404; }
 .btn-clock:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* 點單紀錄（orders.js） */
+.or-head, .or-item { display: grid; grid-template-columns: minmax(0, 1fr) 80px; gap: 6px; align-items: center; text-align: left; }
+.or-head { font-size: 13px; font-weight: 600; color: #495057; background: #f1f3f5; padding: 8px 10px; border-radius: 8px; margin-bottom: 2px; }
+.or-head span:last-child, .or-total { text-align: right; }
+.or-item { padding: 9px 10px; border-bottom: 1px solid #e9ecef; font-size: 15px; }
+.or-name { color: #212529; word-break: break-all; }
+.or-total { font-weight: 600; color: #212529; white-space: nowrap; }
+.or-item.is-customers { background: #fff0f6; font-weight: 700; border-bottom-color: #fcc2d7; }
+.or-item.is-summary { background: #f8f9fa; font-weight: 700; }
+.or-item.is-customers .or-name, .or-item.is-summary .or-name { font-weight: 700; }
+.or-entry { margin-top: 18px; padding-top: 14px; border-top: 2px dashed #dee2e6; text-align: left; }
+.or-entry-title { font-size: 16px; font-weight: 700; color: #343a40; }
+.or-entry-hint { font-size: 13px; color: #6c757d; margin: 4px 0 10px; }
+.or-entry-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px 48px; gap: 6px; margin-bottom: 6px; }
+.or-item-btn {
+  min-width: 0; padding: 10px; border: 1px solid #a5d8ff; border-radius: 8px; background: #e7f5ff;
+  color: #1864ab; font-size: 15px; font-weight: 600; font-family: inherit; text-align: left; cursor: pointer;
+  word-break: break-all; touch-action: manipulation;
+}
+.or-item-btn:active { background: #d0ebff; }
+.or-qty {
+  display: block; width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 4px;
+  border: 1px solid #ced4da; border-radius: 8px; font-size: 16px; font-family: inherit;
+  font-weight: 600; text-align: center; color: #212529; background: #fff;
+}
+.or-qty.is-negative { color: #c92a2a; border-color: #ffa8a8; }
+.or-minus-btn {
+  min-width: 0; border: 1px solid #ced4da; border-radius: 8px; background: #f8f9fa; color: #495057;
+  font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.or-minus-btn:active { background: #e9ecef; }
+#or-submit { margin-top: 10px; }
